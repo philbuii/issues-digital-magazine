@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "issues",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": { "enabled": true },
+  // Images and fonts, stored in the EU. Create the bucket once with:
+  //   npx wrangler r2 bucket create issues-assets --jurisdiction eu
+  "r2_buckets": [
+    { "binding": "ASSETS_BUCKET", "bucket_name": "issues-assets", "jurisdiction": "eu" },
+  ],
+}
