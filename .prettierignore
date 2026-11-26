@@ -1,0 +1,9 @@
+dist
+.wrangler
+.tanstack
+node_modules
+package-lock.json
+playwright-report
+test-results
+src/routeTree.gen.ts
+worker-configuration.d.ts

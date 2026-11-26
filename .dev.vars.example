@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local server-only secrets (read by the Cloudflare runtime
+# in `npm run dev`). In production set them with `npx wrangler secret put NAME`.
+# Nothing here is needed yet; add server secrets here as features need them, e.g.:
+# SUPABASE_SECRET_KEY=sb_secret_xxx
