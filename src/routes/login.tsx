@@ -12,7 +12,7 @@ export const Route = createFileRoute('/login')({
   ssr: false,
   validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
     typeof search.redirect === 'string' ? { redirect: search.redirect } : {},
-  head: () => ({ meta: [{ title: 'Sign in · Issues' }] }),
+  head: () => ({ meta: [{ title: 'Log in · Issues' }] }),
   component: LoginPage,
 })
 
@@ -83,14 +83,14 @@ function LoginPage() {
       <div className="flex flex-col gap-1">
         <h1 className="font-serif text-4xl tracking-tight">Issues</h1>
         <p className="text-muted-foreground text-sm">
-          {mode === 'sign-up' ? 'Create your account.' : 'Sign in to your magazines.'}
+          {mode === 'sign-up' ? 'Create your account.' : 'Log in to your magazines.'}
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-1 rounded-md border p-1 text-sm" role="tablist">
         {(
           [
-            ['sign-in', 'Sign in'],
+            ['sign-in', 'Log in'],
             ['sign-up', 'Sign up'],
             ['magic-link', 'Email link'],
           ] as const
@@ -154,7 +154,7 @@ function LoginPage() {
         )}
         {notice && <p className="text-muted-foreground text-sm">{notice}</p>}
         <Button type="submit" disabled={busy}>
-          {mode === 'sign-in' ? 'Sign in' : mode === 'sign-up' ? 'Create account' : 'Send link'}
+          {mode === 'sign-in' ? 'Log in' : mode === 'sign-up' ? 'Create account' : 'Send link'}
         </Button>
       </form>
 

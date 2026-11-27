@@ -18,7 +18,7 @@ function Home() {
           <Link to="/magazines">Open your magazines</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link to="/login">Sign in or sign up</Link>
+          <Link to="/login">Log in or sign up</Link>
         </Button>
       </div>
     </main>

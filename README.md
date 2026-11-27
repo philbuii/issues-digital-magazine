@@ -53,7 +53,8 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 
 1. Create a project at [supabase.com](https://supabase.com) in **Central EU (Frankfurt)**.
 2. In **Project Settings → API**, copy the project URL and the **publishable** key into
-   `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+   `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The URL is just
+   `https://<ref>.supabase.co`, without `/rest/v1` or a trailing slash.
 3. Apply the database migrations (tables, row-level security, functions). Either:
    - **Dashboard:** open **SQL Editor**, paste each file from `supabase/migrations/` in
      filename order, and run it. Or
@@ -102,5 +103,5 @@ smoke test on every PR.
 The app runs at **https://issuesmag.app**. `wrangler.jsonc` attaches it to the Worker as a
 custom domain on every deploy, so the domain must be a zone in the same Cloudflare account
 (bought through Cloudflare Registrar, or added under **Add a domain** with Cloudflare's
-nameservers). Cloudflare creates the DNS record and certificate itself. The
-`*.workers.dev` address keeps working, and PR previews stay on `workers.dev`.
+nameservers). Cloudflare creates the DNS record and certificate itself. Production is only
+served on the domain; PR previews get their own `*.workers.dev` URL (`preview_urls`).
