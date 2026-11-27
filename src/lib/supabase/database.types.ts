@@ -144,12 +144,15 @@ export type Database = {
           created_at: string
           position: number | null
           cover_thumbnail_asset_id: string | null
+          title: string
         }
         Insert: {
           issue_id: string
           owner_id: string
         }
-        Update: Record<string, never>
+        Update: {
+          title?: string
+        }
         Relationships: [
           {
             foreignKeyName: 'spreads_issue_id_fkey'
@@ -216,7 +219,20 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: Record<string, never>
+    Views: {
+      library_issues: {
+        Row: {
+          id: string | null
+          magazine_id: string | null
+          magazine_title: string | null
+          number: number | null
+          title: string | null
+          published_at: string | null
+          spread_count: number | null
+        }
+        Relationships: []
+      }
+    }
     Functions: {
       create_magazine: {
         Args: { p_title: string; p_type: Database['public']['Enums']['magazine_type'] }
@@ -240,6 +256,7 @@ export type Database = {
           id: string
           owner_id: string
           owner_name: string
+          title: string
           created_at: string
           is_empty: boolean
         }[]
@@ -259,6 +276,8 @@ export type Database = {
       release_cover_lock: { Args: { p_issue_id: string }; Returns: undefined }
       save_cover: { Args: { p_issue_id: string; p_design: Json }; Returns: undefined }
       my_storage_bytes: { Args: Record<PropertyKey, never>; Returns: number }
+      auto_publish_issue: { Args: { p_issue_id: string }; Returns: boolean }
+      publish_due_issues: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       magazine_type: 'group' | 'solo'
@@ -273,4 +292,5 @@ export type Database = {
 type PublicSchema = Database['public']
 
 export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row']
+export type Views<T extends keyof PublicSchema['Views']> = PublicSchema['Views'][T]['Row']
 export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T]

@@ -96,7 +96,12 @@ function ReaderPage() {
               className="hover:bg-accent aria-[current=true]:bg-secondary flex justify-between rounded-sm px-2 py-1 text-left"
               aria-current={openSpread === entry.position - 1}
             >
-              <span>{entry.ownerName}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{entry.title || entry.ownerName}</span>
+                {entry.title && (
+                  <span className="text-muted-foreground truncate text-xs">{entry.ownerName}</span>
+                )}
+              </span>
               <span className="text-muted-foreground">
                 {entry.firstPage}–{entry.lastPage}
               </span>

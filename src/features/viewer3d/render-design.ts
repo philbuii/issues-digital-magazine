@@ -1,7 +1,7 @@
 import { StaticCanvas } from 'fabric'
 import type { Design } from '~/lib/design'
 import { loadDesignInto } from '~/lib/fabric-design'
-import { PAGE_DESIGN_SIZE, SPREAD_DESIGN_SIZE } from '~/lib/page-format'
+import { SPREAD_DESIGN_SIZE } from '~/lib/page-format'
 import type { PageSource } from './book-layout'
 
 /** Renders a design (spread or single page) into a canvas `pixelHeight` tall. */
@@ -63,7 +63,7 @@ export class PageRenderer {
 
   static pageKey(page: PageSource): string | null {
     if (page.kind === 'blank') return null
-    return page.kind === 'cover' ? `cover:${page.key}` : `${page.key}:${page.half}`
+    return `${page.key}:${page.half}`
   }
 
   render(page: PageSource): Promise<HTMLCanvasElement> | null {
@@ -72,17 +72,12 @@ export class PageRenderer {
     const cached = this.pages.get(key)
     if (cached) return cached
 
-    let promise: Promise<HTMLCanvasElement>
-    if (page.kind === 'cover') {
-      promise = renderDesign(page.design, PAGE_DESIGN_SIZE, this.pixelHeight)
-    } else {
-      let spread = this.spreads.get(page.key)
-      if (!spread) {
-        spread = renderDesign(page.design, SPREAD_DESIGN_SIZE, this.pixelHeight)
-        this.spreads.set(page.key, spread)
-      }
-      promise = spread.then((canvas) => cropHalf(canvas, page.half))
+    let spread = this.spreads.get(page.key)
+    if (!spread) {
+      spread = renderDesign(page.design, SPREAD_DESIGN_SIZE, this.pixelHeight)
+      this.spreads.set(page.key, spread)
     }
+    const promise = spread.then((canvas) => cropHalf(canvas, page.half))
     this.pages.set(key, promise)
     return promise
   }

@@ -17,7 +17,7 @@ export async function loadSpreadForEditor(spreadId: string) {
     await db()
       .from('spreads')
       .select(
-        'id, owner_id, issue_id, created_at, issues(id, number, title, status, magazine_id, magazines(id, title))',
+        'id, owner_id, issue_id, title, created_at, issues(id, number, title, status, magazine_id, magazines(id, title))',
       )
       .eq('id', spreadId)
       .single(),
@@ -31,6 +31,11 @@ export async function loadSpreadForEditor(spreadId: string) {
       .limit(1),
   )
   return { spread, design: parseDesign(latest[0]?.design) }
+}
+
+/** The spread's title, shown in the table of contents. */
+export async function saveSpreadTitle(spreadId: string, title: string) {
+  check(await db().from('spreads').update({ title: title.trim() }).eq('id', spreadId))
 }
 
 /** Autosave: every save adds a version; the database keeps the last 20. */

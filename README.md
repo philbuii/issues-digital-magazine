@@ -60,8 +60,8 @@ These steps need your own accounts, so they are not automated. No secrets go in 
    - **CLI:** `npx supabase login`, `npx supabase link --project-ref <ref>`, then
      `npx supabase db push`.
 4. **Authentication → URL Configuration:**
-   - Site URL: `https://issues-digital-magazine.philipbui1009.workers.dev` (later your domain).
-   - Redirect URLs: add `https://issues-digital-magazine.philipbui1009.workers.dev/**`,
+   - Site URL: `https://issuesmag.app`.
+   - Redirect URLs: add `https://issuesmag.app/**`,
      `https://*-issues-digital-magazine.philipbui1009.workers.dev/**` (PR previews) and
      `http://localhost:3000/**`.
 5. **Authentication → Sign In / Providers:**
@@ -80,8 +80,10 @@ These steps need your own accounts, so they are not automated. No secrets go in 
    ```bash
    npx wrangler login
    npx wrangler r2 bucket create issues-assets --jurisdiction eu
+   npx wrangler r2 bucket create issues-assets-preview --jurisdiction eu
    ```
-   The name must match `wrangler.jsonc`.
+   The names must match `wrangler.jsonc`. PR previews use the second bucket, so they never
+   touch real uploads.
 
 ### 3. Deploy from GitHub (Cloudflare Workers Builds)
 
@@ -97,4 +99,8 @@ smoke test on every PR.
 
 ### 4. Domain
 
-Not chosen yet. Once bought, add it under the Worker's **Settings → Domains & Routes**.
+The app runs at **https://issuesmag.app**. `wrangler.jsonc` attaches it to the Worker as a
+custom domain on every deploy, so the domain must be a zone in the same Cloudflare account
+(bought through Cloudflare Registrar, or added under **Add a domain** with Cloudflare's
+nameservers). Cloudflare creates the DNS record and certificate itself. The
+`*.workers.dev` address keeps working, and PR previews stay on `workers.dev`.

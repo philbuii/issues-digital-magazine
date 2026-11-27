@@ -10,6 +10,8 @@ export interface TocEntry {
   spreadId: string
   ownerId: string
   ownerName: string
+  /** The spread's own title; empty when the member didn't set one. */
+  title: string
   firstPage: number
   lastPage: number
 }
@@ -18,6 +20,7 @@ export interface TocInput {
   id: string
   ownerId: string
   ownerName: string
+  title: string
 }
 
 export function buildTableOfContents(ordered: readonly TocInput[]): TocEntry[] {
@@ -28,6 +31,7 @@ export function buildTableOfContents(ordered: readonly TocInput[]): TocEntry[] {
       spreadId: spread.id,
       ownerId: spread.ownerId,
       ownerName: spread.ownerName,
+      title: spread.title.trim(),
       firstPage: position * 2,
       lastPage: position * 2 + 1,
     }
@@ -44,7 +48,7 @@ export function parseTableOfContents(value: Json | null | undefined): TocEntry[]
   const entries: TocEntry[] = []
   for (const item of value) {
     if (!isRecord(item)) continue
-    const { position, spreadId, ownerId, ownerName, firstPage, lastPage } = item
+    const { position, spreadId, ownerId, ownerName, title, firstPage, lastPage } = item
     if (
       typeof position === 'number' &&
       typeof spreadId === 'string' &&
@@ -53,7 +57,15 @@ export function parseTableOfContents(value: Json | null | undefined): TocEntry[]
       typeof firstPage === 'number' &&
       typeof lastPage === 'number'
     ) {
-      entries.push({ position, spreadId, ownerId, ownerName, firstPage, lastPage })
+      entries.push({
+        position,
+        spreadId,
+        ownerId,
+        ownerName,
+        title: typeof title === 'string' ? title : '',
+        firstPage,
+        lastPage,
+      })
     }
   }
   return entries

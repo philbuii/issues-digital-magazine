@@ -2,8 +2,9 @@ import type { Design } from '~/lib/design'
 
 /**
  * How designs map onto the physical magazine. Each leaf (sheet) has a front and a
- * back page. The cover is the front of leaf 0; spread k is shown on the back of
- * leaf k (left page) and the front of leaf k + 1 (right page); the back cover is blank.
+ * back page. The cover is a double page like the spreads: its right half is the front
+ * cover (front of leaf 0) and its left half the back cover (back of the last leaf).
+ * Spread k is shown on the back of leaf k (left page) and the front of leaf k + 1.
  */
 export interface BookSpread {
   /** Changes whenever the design changes, so cached textures are refreshed. */
@@ -12,9 +13,7 @@ export interface BookSpread {
 }
 
 export type PageSource =
-  | { kind: 'cover'; key: string; design: Design }
-  | { kind: 'spread'; key: string; design: Design; half: 'left' | 'right' }
-  | { kind: 'blank' }
+  { kind: 'spread'; key: string; design: Design; half: 'left' | 'right' } | { kind: 'blank' }
 
 export interface Leaf {
   front: PageSource
@@ -28,11 +27,9 @@ export function buildLeaves(cover: BookSpread | null, spreads: readonly BookSpre
     design: spread.design,
     half: side,
   })
-  const pages: PageSource[] = [
-    cover ? { kind: 'cover', key: cover.key, design: cover.design } : { kind: 'blank' },
-  ]
+  const pages: PageSource[] = [cover ? half(cover, 'right') : { kind: 'blank' }]
   for (const spread of spreads) pages.push(half(spread, 'left'), half(spread, 'right'))
-  pages.push({ kind: 'blank' })
+  pages.push(cover ? half(cover, 'left') : { kind: 'blank' })
 
   const leaves: Leaf[] = []
   for (let i = 0; i < pages.length; i += 2) {

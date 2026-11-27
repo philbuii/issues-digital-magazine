@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { loadSpreadForEditor, saveSpreadDesign } from '~/features/editor/api'
 import { Editor } from '~/features/editor/components/editor'
 import { SpreadPreview } from '~/features/editor/components/spread-preview'
+import { SpreadTitleField } from '~/features/editor/components/spread-title-field'
 import type { Design } from '~/lib/design'
 import { SPREAD_DESIGN_SIZE } from '~/lib/page-format'
 
@@ -65,7 +66,8 @@ function SpreadEditorPage() {
               ← {issue.magazines?.title ?? 'Magazine'}
             </Link>
           )}
-          <span className="truncate font-medium">Issue {issue.number} · Your double page</span>
+          <span className="text-muted-foreground shrink-0">Issue {issue.number}</span>
+          <SpreadTitleField spreadId={spread.id} initial={spread.title} />
         </>
       }
       aside={<SpreadPreview kind="spread" />}

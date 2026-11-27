@@ -5,6 +5,8 @@
  * We shuffle the "slots" (one per spread, labelled with its owner) and then fill each
  * owner's slots with their spreads in creation order. Every valid interleaving is
  * equally likely. The result is stored on publish, so this never runs twice for an issue.
+ * Keep in step with auto_publish_issue() in supabase/migrations/20261127140000_auto_publish.sql,
+ * which does the same in SQL when an issue publishes itself at its deadline.
  */
 export interface OrderableSpread {
   id: string

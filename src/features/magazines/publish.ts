@@ -6,6 +6,7 @@ export interface PublishCandidate {
   id: string
   owner_id: string
   owner_name: string
+  title: string
   created_at: string
   is_empty: boolean
 }
@@ -30,6 +31,7 @@ export function planPublication(
       id: c.id,
       ownerId: c.owner_id,
       ownerName: c.owner_name,
+      title: c.title,
       createdAt: c.created_at,
     })),
     options.random,

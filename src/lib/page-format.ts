@@ -10,7 +10,7 @@ export function spreadPixels(dpi: number) {
 
 /**
  * Logical size of designs in canvas units: 4 units per millimetre. A spread is
- * 1680 × 1188, a single page (the cover) 840 × 1188. Saved Fabric.js JSON uses these
+ * 1680 × 1188, a single page 840 × 1188. The cover is a double page too. Saved Fabric.js JSON uses these
  * coordinates; the editor and 3D textures scale them for display.
  */
 export const DESIGN_UNITS_PER_MM = 4

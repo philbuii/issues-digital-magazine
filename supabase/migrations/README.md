@@ -25,8 +25,22 @@ Members must never be able to read another member's spreads before the issue is 
   member's spreads in creation order), refuses an empty issue, locks the issue and opens
   the next one, all in one transaction.
 
+## Publishing at the deadline (20261127140000_auto_publish.sql)
+
+- `publish_due_issues()` publishes every open issue whose `edit_deadline` has passed, the
+  same way the owner's button does. The page order is shuffled in SQL with the same rule as
+  `features/magazines/page-order.ts`. An issue with nothing in it stays open and its
+  deadline moves on by a month.
+- pg_cron runs it every 5 minutes (job `publish-due-issues`). The migration enables the
+  extension itself where it is available, as on Supabase. Check the job under
+  **Integrations → Cron** in the dashboard.
+- Neither function can be called through the API.
+- `library_issues` is a view (with the caller's rights) of the published issues of the
+  user's magazines, for the library page.
+
 ## Tests
 
 `supabase/tests/rls.test.sql` acts as different users and checks the rules above.
+`supabase/tests/auto-publish.test.sql` checks publishing at the deadline and the library.
 `supabase/tests/run.sh` applies all migrations to a fresh database (with a small stand-in for
 Supabase's `auth` schema, `supabase-stub.sql`) and runs the tests. CI runs it on every PR.

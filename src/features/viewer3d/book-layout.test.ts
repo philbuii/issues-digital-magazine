@@ -3,20 +3,22 @@ import { EMPTY_DESIGN } from '~/lib/design'
 import { buildLeaves, flippedForSpread, spreadForFlipped, type PageSource } from './book-layout'
 
 const spread = (key: string) => ({ key, design: EMPTY_DESIGN })
-const label = (page: PageSource) =>
-  page.kind === 'blank' ? 'blank' : page.kind === 'cover' ? 'cover' : `${page.key}-${page.half}`
+const label = (page: PageSource) => (page.kind === 'blank' ? 'blank' : `${page.key}-${page.half}`)
 
 describe('buildLeaves', () => {
   it('puts each spread across two leaves', () => {
     const leaves = buildLeaves(spread('c'), [spread('s1'), spread('s2')])
     expect(leaves.map((l) => [label(l.front), label(l.back)])).toEqual([
-      ['cover', 's1-left'],
+      ['c-right', 's1-left'],
       ['s1-right', 's2-left'],
-      ['s2-right', 'blank'],
+      ['s2-right', 'c-left'],
     ])
   })
 
-  it('handles a cover without spreads', () => {
+  it('puts front and back cover on one leaf when there are no spreads', () => {
+    expect(buildLeaves(spread('c'), []).map((l) => [label(l.front), label(l.back)])).toEqual([
+      ['c-right', 'c-left'],
+    ])
     expect(buildLeaves(null, []).map((l) => [label(l.front), label(l.back)])).toEqual([
       ['blank', 'blank'],
     ])
