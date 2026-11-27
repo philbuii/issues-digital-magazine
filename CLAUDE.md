@@ -34,6 +34,7 @@ npm run format       # Prettier (write)
 npm run typecheck    # tsc --noEmit
 npm test             # Vitest, once
 npm run test:e2e     # Playwright smoke test (builds and previews the app)
+npm run test:db      # migrations + RLS tests against Postgres (needs PG* env vars, see README)
 npm run build        # production build
 npm run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 ```
@@ -85,3 +86,7 @@ e2e/                      Playwright tests
 - One branch and one PR per feature, small enough to review in one sitting.
 - Run `npm run check` before pushing. CI runs the same checks plus the build and smoke test.
 - Database changes go through a new migration in `supabase/migrations/`; never edit an applied one.
+  Add RLS tests for new rules in `supabase/tests/` and update `src/lib/supabase/database.types.ts`.
+- Styling: use the design tokens in `src/styles/app.css` (via Tailwind classes like
+  `bg-background`, `text-muted-foreground`), never hard-coded colors or fonts. The visual
+  design is Philip's to define; keep UI neutral and functional until he does.

@@ -69,10 +69,13 @@ export default function Magazine3D({ leaves, flipped, onFlip, quality }: Magazin
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
     >
-      <Canvas camera={{ position: [0, 0, 8.6], fov: 32 }} dpr={settings.dpr}>
+      <Canvas flat camera={{ position: [0, 0, 8.6], fov: 32 }} dpr={settings.dpr}>
         <ambientLight intensity={1.6} />
         <directionalLight position={[1.5, 2.5, 6]} intensity={1.6} />
-        <Book leaves={leaves} flipped={flipped} quality={quality} />
+        {/* Tilted back a little, like a magazine held in front of you. */}
+        <group rotation={[-0.32, 0, 0]}>
+          <Book leaves={leaves} flipped={flipped} quality={quality} />
+        </group>
       </Canvas>
     </div>
   )
@@ -226,7 +229,9 @@ function LeafMesh({
   return (
     <group ref={group}>
       <mesh geometry={geometry}>
+        {/* Keyed so the shader is rebuilt when a texture arrives. */}
         <meshStandardMaterial
+          key={frontTexture?.uuid ?? 'blank'}
           side={FrontSide}
           map={frontTexture}
           color="#ffffff"
@@ -236,6 +241,7 @@ function LeafMesh({
       </mesh>
       <mesh geometry={geometry}>
         <meshStandardMaterial
+          key={backTexture?.uuid ?? 'blank'}
           side={BackSide}
           map={backTexture}
           color="#ffffff"

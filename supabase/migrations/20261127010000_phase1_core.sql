@@ -348,28 +348,30 @@ create policy "users delete their own assets"
   on public.assets for delete to authenticated
   using (owner_id = (select auth.uid()));
 
--- Column-level grants: RLS decides which rows, these decide which columns.
-revoke insert, update on public.profiles from anon, authenticated;
+-- Explicit grants (they don't rely on the project's "expose new tables" setting).
+-- RLS decides which rows; these decide which operations and columns.
+revoke all on public.profiles, public.magazines, public.magazine_members, public.issues,
+  public.spreads, public.spread_versions, public.assets from anon, authenticated;
+grant usage on schema public to authenticated;
+
+grant select on public.profiles to authenticated;
 grant update (username, display_name, avatar_url) on public.profiles to authenticated;
 
-revoke insert, update on public.magazines from anon, authenticated;
+grant select, delete on public.magazines to authenticated;
 grant update (title, visibility) on public.magazines to authenticated;
 
-revoke insert, update, delete on public.magazine_members from anon, authenticated;
+grant select on public.magazine_members to authenticated;
 
-revoke insert, update, delete on public.issues from anon, authenticated;
+grant select on public.issues to authenticated;
 grant update (title, edit_deadline) on public.issues to authenticated;
 
-revoke update on public.spreads from anon, authenticated;
-revoke insert on public.spreads from anon, authenticated;
+grant select, delete on public.spreads to authenticated;
 grant insert (issue_id, owner_id) on public.spreads to authenticated;
 
-revoke update, delete on public.spread_versions from anon, authenticated;
-revoke insert on public.spread_versions from anon, authenticated;
+grant select on public.spread_versions to authenticated;
 grant insert (spread_id, design) on public.spread_versions to authenticated;
 
-revoke update on public.assets from anon, authenticated;
-revoke insert on public.assets from anon, authenticated;
+grant select, delete on public.assets to authenticated;
 grant insert (id, owner_id, type, ext, mime_type, size_bytes, width, height)
   on public.assets to authenticated;
 
@@ -684,13 +686,15 @@ begin
   if octet_length(p_design::text) >= 2000000 then
     raise exception 'Cover design is too large' using errcode = '54000';
   end if;
+  -- Allowed for the lock holder, or when nobody holds the lock (e.g. the last save
+  -- of an editor that just closed and released it).
   update public.issues
   set cover_design = p_design,
       cover_asset_ids = public.design_asset_ids(p_design),
-      cover_locked_at = now()
+      cover_locked_at = case when cover_locked_by is null then null else now() end
   where id = p_issue_id
     and status = 'draft'
-    and cover_locked_by = (select auth.uid())
+    and (cover_locked_by is null or cover_locked_by = (select auth.uid()))
     and public.can_contribute_to_issue(p_issue_id);
   if not found then
     raise exception 'Someone else is editing the cover' using errcode = '55P03';

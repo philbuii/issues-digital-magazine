@@ -13,12 +13,18 @@ if (!FabricObject.customProperties.includes('assetId')) {
 }
 
 /** Loads a stored design into a canvas (fonts first, so text measures correctly). */
-export async function loadDesignInto(canvas: StaticCanvas, design: Design): Promise<void> {
+export async function loadDesignInto(
+  canvas: StaticCanvas,
+  design: Design,
+  signal?: AbortSignal,
+): Promise<void> {
   await loadDesignFonts(design)
+  signal?.throwIfAborted()
   cache.clearFontCache()
-  await canvas.loadFromJSON(withAssetSources(design))
+  await canvas.loadFromJSON(withAssetSources(design), undefined, { signal })
+  signal?.throwIfAborted()
   canvas.backgroundColor = design.background ?? '#ffffff'
-  canvas.requestRenderAll()
+  canvas.renderAll()
 }
 
 /** The canvas as a design ready to store: images keep only their asset id. */

@@ -36,6 +36,7 @@ export class EditorController {
   private restoring = false
   private commitScheduled = false
   private disposed = false
+  private readonly abort = new AbortController()
 
   constructor(element: HTMLCanvasElement, size: DesignSize, options: { showFold: boolean }) {
     this.size = size
@@ -79,7 +80,10 @@ export class EditorController {
   async load(design: Design) {
     this.restoring = true
     try {
-      await loadDesignInto(this.canvas, design)
+      await loadDesignInto(this.canvas, design, this.abort.signal)
+    } catch (error) {
+      if (this.disposed) return
+      throw error
     } finally {
       this.restoring = false
     }
@@ -121,7 +125,7 @@ export class EditorController {
     this.restoring = true
     try {
       const design = parseDesign(JSON.parse(snapshot))
-      await loadDesignInto(this.canvas, design)
+      await loadDesignInto(this.canvas, design, this.abort.signal)
       store().setBackground(design.background ?? '#ffffff')
     } finally {
       this.restoring = false
@@ -139,8 +143,14 @@ export class EditorController {
 
   // ----- Adding objects -------------------------------------------------------
 
+  /** Position (top-left origin) that centres an object of this size on the canvas. */
   private centerOf(width: number, height: number) {
-    return { left: (this.size.width - width) / 2, top: (this.size.height - height) / 2 }
+    return {
+      originX: 'left' as const,
+      originY: 'top' as const,
+      left: (this.size.width - width) / 2,
+      top: (this.size.height - height) / 2,
+    }
   }
 
   private place(object: FabricObject) {
@@ -192,7 +202,14 @@ export class EditorController {
   addLine() {
     const length = this.size.width * 0.2
     const { left, top } = this.centerOf(length, 0)
-    this.place(new Line([left, top, left + length, top], { stroke: '#111111', strokeWidth: 4 }))
+    this.place(
+      new Line([left, top, left + length, top], {
+        originX: 'left',
+        originY: 'top',
+        stroke: '#111111',
+        strokeWidth: 4,
+      }),
+    )
   }
 
   async addImage(assetId: string) {
@@ -302,6 +319,7 @@ export class EditorController {
 
   dispose() {
     this.disposed = true
+    this.abort.abort()
     void this.canvas.dispose()
   }
 }

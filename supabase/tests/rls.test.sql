@@ -185,6 +185,12 @@ do $$ begin
     'anna cannot save while ben holds the lock');
 end $$;
 
+-- After Ben releases the lock, a late save (closing editor) still goes through.
+select pg_temp.test_as('00000000-0000-0000-0000-00000000000b');
+select public.release_cover_lock((select value::uuid from t where key = 'issue1'));
+select public.save_cover((select value::uuid from t where key = 'issue1'), '{"objects":[]}');
+select pg_temp.test_as('00000000-0000-0000-0000-00000000000a');
+
 -- Anna publishes with a valid order.
 select public.publish_issue(
   (select value::uuid from t where key = 'issue1'),
@@ -269,7 +275,8 @@ end $$;
 -- Anonymous visitors see nothing.
 select pg_temp.test_as(null);
 do $$ begin
-  perform pg_temp.expect((select count(*) from public.magazines) = 0, 'anon sees no magazines');
+  perform pg_temp.expect_error('select count(*) from public.magazines', 'anon has no access to magazines');
+  perform pg_temp.expect_error('select count(*) from public.spreads', 'anon has no access to spreads');
   perform pg_temp.expect_error($q$ select public.create_magazine('x', 'solo') $q$, 'anon cannot create');
 end $$;
 reset role;
