@@ -22,6 +22,12 @@ async function signUp(browser: Browser, name: string) {
   const page = await context.newPage()
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
+  // Fonts are self-hosted: nothing may be loaded from Google (privacy).
+  page.on('request', (request) => {
+    if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) {
+      errors.push(`request to Google: ${request.url()}`)
+    }
+  })
   await page.goto('/login')
   await page.getByRole('tab', { name: 'Sign up' }).click()
   await page.getByLabel('Name').fill(name)
