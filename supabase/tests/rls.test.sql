@@ -89,6 +89,8 @@ select public.join_magazine((select value from t where key = 'code')); -- twice 
 
 do $$ begin
   perform pg_temp.expect((select count(*) from public.magazine_members) = 2, 'ben sees both members');
+  perform pg_temp.expect(
+    (select count(*) from public.profiles) = 2, 'ben sees his own and anna''s profile, not cleo''s');
   perform pg_temp.expect_error(
     format($q$ select public.publish_candidates(%L) $q$, (select value from t where key = 'issue1')),
     'non-owner cannot see publish candidates');
@@ -270,6 +272,19 @@ begin
   end loop;
   perform pg_temp.expect(
     (select count(*) from public.spread_versions where spread_id = v_spread) = 20, 'versions pruned to 20');
+end $$;
+
+-- Profiles: strangers stay hidden until someone is in a public magazine.
+select pg_temp.test_as('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  perform pg_temp.expect((select count(*) from public.profiles) = 1, 'cleo sees only herself');
+end $$;
+select pg_temp.test_as('00000000-0000-0000-0000-00000000000a');
+update public.magazines set visibility = 'public' where id = (select value::uuid from t where key = 'mag');
+select pg_temp.test_as('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  perform pg_temp.expect(
+    (select count(*) from public.profiles) = 2, 'cleo sees anna, a member of a public magazine');
 end $$;
 
 -- Anonymous visitors see nothing.

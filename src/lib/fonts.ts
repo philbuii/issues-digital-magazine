@@ -1,11 +1,12 @@
 import type { Design, DesignObject } from '~/lib/design'
 
 /**
- * The editor's font library: a curated set of Google Fonts, loaded on demand from
- * fonts.googleapis.com. Custom font uploads come in phase 2.
+ * The editor's font library: a curated set of Google Fonts. The font files are served
+ * by this app from /fonts/google (downloaded once with scripts/fetch-fonts.mjs), so
+ * visitors' browsers never contact Google. Custom font uploads come in phase 2.
  *
- * `axes` is what we request from the Google Fonts CSS API. It must match what each
- * family offers, or the request fails (the browser then fakes bold/italic itself).
+ * `axes` is what the download script requests from the Google Fonts CSS API. It must
+ * match what each family offers, or the request fails.
  */
 type Axes = 'full' | 'weights' | 'regular'
 
@@ -99,7 +100,17 @@ const AXES_QUERY: Record<Axes, string> = {
   regular: '',
 }
 
-/** Google Fonts CSS API URL for one family. */
+/** File-name slug for a family, e.g. "Playfair Display" → "playfair-display". */
+export function fontSlug(family: string): string {
+  return family.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
+/** The self-hosted stylesheet for one family. */
+export function fontCssUrl(font: FontFamily): string {
+  return `/fonts/google/${fontSlug(font.family)}.css`
+}
+
+/** Google Fonts CSS API URL for one family (used only by the download script). */
 export function googleFontCssUrl(font: FontFamily): string {
   const family = font.family.replace(/ /g, '+')
   return `https://fonts.googleapis.com/css2?family=${family}${AXES_QUERY[font.axes]}&display=swap`
@@ -124,7 +135,7 @@ export function loadFont(family: string): Promise<void> {
   const promise = new Promise<void>((resolve) => {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
-    link.href = googleFontCssUrl(font)
+    link.href = fontCssUrl(font)
     link.onload = () => {
       const faces = [`400 16px "${family}"`, `700 16px "${family}"`]
       if (font.axes === 'full') faces.push(`italic 400 16px "${family}"`)
