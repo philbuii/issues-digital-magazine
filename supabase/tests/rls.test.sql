@@ -118,6 +118,17 @@ do $$ begin
     'asset ids extracted from the design');
 end $$;
 
+-- Ben names his first spread; nobody else can.
+update public.spreads set title = 'Summer' where id = (select value::uuid from t where key = 'ben1');
+do $$ begin
+  perform pg_temp.expect(
+    (select title from public.spreads where id = (select value::uuid from t where key = 'ben1')) = 'Summer',
+    'owner sets a spread title');
+  perform pg_temp.expect_error(
+    format($q$ update public.spreads set position = 1 where id = %L $q$, (select value from t where key = 'ben1')),
+    'position cannot be changed directly');
+end $$;
+
 -- Ben's image asset.
 insert into public.assets (id, owner_id, type, ext, mime_type, size_bytes)
   values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-00000000000b', 'image', 'jpg', 'image/jpeg', 1000);
@@ -144,6 +155,9 @@ do $$ begin
   perform pg_temp.expect(
     (select count(*) filter (where is_empty) from public.publish_candidates((select value::uuid from t where key = 'issue1'))) = 2,
     'empty spreads are flagged');
+  perform pg_temp.expect(
+    (select count(*) from public.publish_candidates((select value::uuid from t where key = 'issue1')) where title = 'Summer') = 1,
+    'publish candidates include titles');
 end $$;
 
 -- Wrong orders are refused.
@@ -221,7 +235,11 @@ end $$;
 
 -- Ben cannot change his published spread any more.
 select pg_temp.test_as('00000000-0000-0000-0000-00000000000b');
+update public.spreads set title = 'changed' where id = (select value::uuid from t where key = 'ben1');
 do $$ begin
+  perform pg_temp.expect(
+    (select title from public.spreads where id = (select value::uuid from t where key = 'ben1')) = 'Summer',
+    'published spread title is locked');
   perform pg_temp.expect_error(
     format($q$ insert into public.spread_versions (spread_id, design) values (%L, '{}') $q$,
       (select value from t where key = 'ben1')),

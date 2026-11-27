@@ -101,7 +101,7 @@ export function CurrentIssue({
           {spreads.data?.map((spread, index) => (
             <li key={spread.id} className="flex items-center justify-between px-3 py-2 text-sm">
               <span>
-                Double page {index + 1}
+                {spread.title || `Double page ${index + 1}`}
                 <span className="text-muted-foreground">
                   {' '}
                   ·{' '}

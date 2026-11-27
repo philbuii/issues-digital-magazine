@@ -74,7 +74,8 @@ e2e/                      Playwright tests
 
 - Privacy: members see only their own spreads until the issue is published. Enforce this
   with Supabase row-level security, not just the UI.
-- A spread is one A4 double page (420 × 297 mm), see `src/lib/page-format.ts`.
+- A spread is one A4 double page (420 × 297 mm), see `src/lib/page-format.ts`. The cover is a
+  double page too: right half = front cover, left half = back cover.
 - Only a magazine's owner publishes. Publishing locks the issue, shuffles page order once
   (each member's spreads keep their order, see `features/magazines/page-order.ts`) and
   generates the table of contents. Nothing changes after that.

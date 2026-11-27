@@ -11,6 +11,7 @@ const candidate = (
   id,
   owner_id: owner,
   owner_name: owner.toUpperCase(),
+  title: '',
   created_at: new Date(Date.UTC(2026, 10, 1, 12, minute)).toISOString(),
   is_empty: isEmpty,
 })

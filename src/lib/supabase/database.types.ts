@@ -144,12 +144,15 @@ export type Database = {
           created_at: string
           position: number | null
           cover_thumbnail_asset_id: string | null
+          title: string
         }
         Insert: {
           issue_id: string
           owner_id: string
         }
-        Update: Record<string, never>
+        Update: {
+          title?: string
+        }
         Relationships: [
           {
             foreignKeyName: 'spreads_issue_id_fkey'
@@ -240,6 +243,7 @@ export type Database = {
           id: string
           owner_id: string
           owner_name: string
+          title: string
           created_at: string
           is_empty: boolean
         }[]

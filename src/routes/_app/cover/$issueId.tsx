@@ -12,7 +12,7 @@ import {
 import { Editor } from '~/features/editor/components/editor'
 import { SpreadPreview } from '~/features/editor/components/spread-preview'
 import type { Design } from '~/lib/design'
-import { PAGE_DESIGN_SIZE } from '~/lib/page-format'
+import { SPREAD_DESIGN_SIZE } from '~/lib/page-format'
 
 /** How often an open cover editor refreshes its lock (the lock expires after 5 min). */
 const LOCK_REFRESH_MS = 60_000
@@ -61,10 +61,10 @@ function CoverEditorPage() {
 
   return (
     <Editor
-      size={PAGE_DESIGN_SIZE}
+      size={SPREAD_DESIGN_SIZE}
       initialDesign={design}
       onSave={save}
-      showFold={false}
+      showFold
       header={
         <>
           <Link
@@ -76,7 +76,7 @@ function CoverEditorPage() {
           </Link>
           <span className="truncate font-medium">Issue {issue.number} · Cover</span>
           <span className="text-muted-foreground text-xs">
-            Others can’t edit the cover while you have it open.
+            Left: back cover · Right: front cover. Others can’t edit it while you have it open.
           </span>
         </>
       }

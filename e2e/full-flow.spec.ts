@@ -50,6 +50,8 @@ test('make, publish and read an issue together', async ({ browser }) => {
   await ben.page.getByRole('button', { name: 'Join magazine' }).click()
   await ben.page.getByRole('button', { name: 'Claim a double page' }).click()
   await ben.page.waitForURL('**/editor/*')
+  await ben.page.getByPlaceholder('Untitled double page').fill('Summer')
+  await ben.page.getByPlaceholder('Untitled double page').press('Enter')
   await ben.page.getByRole('button', { name: 'Text' }).click()
   const [chooser] = await Promise.all([
     ben.page.waitForEvent('filechooser'),
@@ -70,7 +72,7 @@ test('make, publish and read an issue together', async ({ browser }) => {
   await anna.page.getByRole('button', { name: 'Publish issue' }).click()
   await anna.page.getByRole('button', { name: 'Publish now' }).click()
   await anna.page.waitForURL('**/read/*')
-  await expect(anna.page.getByRole('button', { name: /Ben/ })).toBeVisible()
+  await expect(anna.page.getByRole('button', { name: /Summer.*Ben/ })).toBeVisible()
   await anna.page.keyboard.press('ArrowRight')
   await expect(anna.page.getByText('Pages 2–3')).toBeVisible()
 
