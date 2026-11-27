@@ -12,9 +12,10 @@ Requires Node 22+.
 
 ```bash
 npm install
-cp .env.example .env.local     # then fill in the Supabase values
-npm run dev                    # http://localhost:3000
+npm run dev:secrets            # http://localhost:3000, values come from Infisical (see below)
 ```
+
+Without Infisical: `cp .env.example .env.local`, fill in the Supabase values, then `npm run dev`.
 
 The home page works without Supabase values; features that talk to the database need them.
 
@@ -23,6 +24,33 @@ npm run check      # lint, format, types, unit tests
 npm run test:e2e   # Playwright smoke test (first time: npx playwright install chromium)
 npm run test:db    # migrations + row-level security tests against a plain Postgres (see below)
 ```
+
+### Secrets (Infisical)
+
+All config values live in one [Infisical](https://infisical.com) project (free plan) instead
+of `.env` files. Environments: `dev` (local) and `prod` (issuesmag.app).
+
+| Name                            | Secret?                      | Where it is used                                        |
+| ------------------------------- | ---------------------------- | ------------------------------------------------------- |
+| `VITE_SUPABASE_URL`             | no, public                   | browser bundle; Cloudflare build variable               |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | no, public (RLS protects it) | browser bundle; Cloudflare build variable               |
+| `ANTHROPIC_API_KEY`             | **yes**                      | GitHub Actions (security review), synced from Infisical |
+| server secrets (later)          | **yes**                      | Worker secrets, synced from Infisical (Cloudflare sync) |
+
+Once per machine:
+
+```bash
+brew install infisical/get-cli/infisical   # macOS; other systems: infisical.com/docs/cli
+infisical login                            # pick "Infisical Cloud (EU)" if the project is there
+infisical init                             # in the repo; pick the project, writes .infisical.json
+```
+
+`.infisical.json` only holds the project id and is safe to commit. After that,
+`npm run dev:secrets` injects the `dev` values into `vite dev`. Delete `.env.local` once it works.
+
+`VITE_` values are baked into the browser bundle, so anyone can read them; Infisical just keeps
+them in one place. The Supabase publishable key is meant to be public: row-level security is
+what protects the data. Never put the Supabase **secret** (service role) key in a `VITE_` var.
 
 ### Local Supabase (optional, needs Docker)
 
@@ -93,7 +121,10 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 2. Build command `npm run build`, deploy command `npx wrangler deploy`, production branch `main`.
 3. Turn on **builds for non-production branches**, so every PR gets its own preview URL.
 4. Under **Settings → Build → Variables**, add `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_PUBLISHABLE_KEY` (they are baked in at build time).
+   `VITE_SUPABASE_PUBLISHABLE_KEY` (they are baked in at build time). Copy them from
+   Infisical `prod`; they are public, so a manual copy is fine.
+5. Runtime secrets for the Worker (none yet) come from Infisical's **Cloudflare Workers** secret
+   sync (`prod` → Worker `issues-digital-magazine`), not from `wrangler secret put`.
 
 After that, every merge to `main` deploys, and GitHub Actions runs lint, types, tests and the
 smoke test on every PR.

@@ -1,7 +1,7 @@
 /**
  * Public config, inlined into the client bundle at build time.
  * Only values that are safe for anyone to see belong here (VITE_ prefix).
- * Server secrets live in Cloudflare (wrangler secret put / .dev.vars) and are read
+ * Server secrets live in Infisical, synced to Cloudflare Worker secrets, and are read
  * on the server via `import { env } from 'cloudflare:workers'`.
  */
 export const publicEnv = {
@@ -25,7 +25,9 @@ export function normalizeSupabaseUrl(value: string | undefined): string | undefi
 export function requirePublicEnv(name: keyof typeof publicEnv): string {
   const value = publicEnv[name]
   if (!value) {
-    throw new Error(`Missing public env var for "${name}". Copy .env.example to .env.local.`)
+    throw new Error(
+      `Missing public env var for "${name}". Run "npm run dev:secrets" (Infisical) or copy .env.example to .env.local.`,
+    )
   }
   return value
 }

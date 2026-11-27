@@ -1,4 +1,7 @@
-# Copy to .dev.vars for local server-only secrets (read by the Cloudflare runtime
-# in `npm run dev`). In production set them with `npx wrangler secret put NAME`.
-# Nothing here is needed yet; add server secrets here as features need them, e.g.:
+# Server-only secrets for local dev (read by the Cloudflare runtime in `npm run dev`).
+# Nothing here is needed yet. When a feature needs one (e.g. SUPABASE_SECRET_KEY):
+#   1. Add it in Infisical to the "dev" and "prod" environments.
+#   2. Production gets it through Infisical's Cloudflare Workers sync (no `wrangler secret put`).
+#   3. Locally either copy this file to .dev.vars, or run
+#      `infisical export --env=dev --format=dotenv > .dev.vars` (git-ignored).
 # SUPABASE_SECRET_KEY=sb_secret_xxx
