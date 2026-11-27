@@ -1,8 +1,8 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { LegalPage } from '~/features/legal/legal-page'
 import { OPERATOR } from '~/features/legal/operator'
 
-/** English version of the Impressum (src/routes/impressum.tsx). Keep both in step. */
+/** The legal notice (Impressum, § 5 DDG). */
 export const Route = createFileRoute('/legal-notice')({
   head: () => ({ meta: [{ title: 'Legal notice · Issues' }] }),
   component: LegalNoticePage,
@@ -10,11 +10,7 @@ export const Route = createFileRoute('/legal-notice')({
 
 function LegalNoticePage() {
   return (
-    <LegalPage
-      title="Legal notice"
-      lang="en"
-      translation={<Link to="/impressum">Deutsche Fassung (Impressum)</Link>}
-    >
+    <LegalPage title="Legal notice">
       <section>
         <h2>Information according to § 5 DDG (German Digital Services Act)</h2>
         <p>

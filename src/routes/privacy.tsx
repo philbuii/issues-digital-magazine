@@ -1,11 +1,11 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { LegalPage } from '~/features/legal/legal-page'
-import { OPERATOR, PRIVACY_POLICY_DATE_EN } from '~/features/legal/operator'
+import { OPERATOR, PRIVACY_POLICY_DATE } from '~/features/legal/operator'
 
 /*
- * The privacy policy in English, like the rest of the app. The German version
- * (src/routes/datenschutz.tsx) says the same; change both together, and keep them in step
- * with what the app really does.
+ * The privacy policy. Keep it in step with what the app really does: when a new service
+ * (analytics, payments, another email provider, ...) or a new kind of data is added,
+ * update this page and PRIVACY_POLICY_DATE in the same PR.
  */
 export const Route = createFileRoute('/privacy')({
   head: () => ({ meta: [{ title: 'Privacy policy · Issues' }] }),
@@ -14,11 +14,7 @@ export const Route = createFileRoute('/privacy')({
 
 function PrivacyPage() {
   return (
-    <LegalPage
-      title="Privacy policy"
-      lang="en"
-      translation={<Link to="/datenschutz">Deutsche Fassung (Datenschutzerklärung)</Link>}
-    >
+    <LegalPage title="Privacy policy">
       <p>
         This page explains what data Issues stores about you, why, who gets to see it and what your
         rights are. In short: we only store what the app needs to work. There are no ads, no
@@ -193,7 +189,7 @@ function PrivacyPage() {
         </p>
       </section>
 
-      <p className="text-muted-foreground">Last updated: {PRIVACY_POLICY_DATE_EN}</p>
+      <p className="text-muted-foreground">Last updated: {PRIVACY_POLICY_DATE}</p>
     </LegalPage>
   )
 }
