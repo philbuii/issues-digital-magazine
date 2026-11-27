@@ -16,7 +16,7 @@ export const Route = createFileRoute('/api/assets')({
         const supabase = getSupabaseServerClient()
         const { data: auth } = await supabase.auth.getUser()
         const user = auth.user
-        if (!user) return Response.json({ error: 'Please sign in.' }, { status: 401 })
+        if (!user) return Response.json({ error: 'Please log in.' }, { status: 401 })
 
         const form = await request.formData().catch(() => null)
         const original = form?.get('original')

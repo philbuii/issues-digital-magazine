@@ -17,5 +17,5 @@ export const Route = createFileRoute('/auth/callback')({
     }
     throw redirect({ href: safeRedirectPath(search.redirect) })
   },
-  component: () => <p className="text-muted-foreground p-6 text-sm">Signing you in…</p>,
+  component: () => <p className="text-muted-foreground p-6 text-sm">Logging you in…</p>,
 })

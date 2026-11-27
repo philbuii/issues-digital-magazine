@@ -56,7 +56,7 @@ function AppLayout() {
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">{user.email}</span>
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-            Sign out
+            Log out
           </Button>
         </div>
       </header>

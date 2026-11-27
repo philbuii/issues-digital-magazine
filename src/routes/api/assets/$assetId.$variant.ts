@@ -20,7 +20,7 @@ export const Route = createFileRoute('/api/assets/$assetId/$variant')({
 
         const supabase = getSupabaseServerClient()
         const { data: auth } = await supabase.auth.getUser()
-        if (!auth.user) return new Response('Please sign in', { status: 401 })
+        if (!auth.user) return new Response('Please log in', { status: 401 })
 
         const { data: asset } = await supabase
           .from('assets')

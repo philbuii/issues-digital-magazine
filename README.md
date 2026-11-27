@@ -53,7 +53,8 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 
 1. Create a project at [supabase.com](https://supabase.com) in **Central EU (Frankfurt)**.
 2. In **Project Settings → API**, copy the project URL and the **publishable** key into
-   `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+   `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The URL is just
+   `https://<ref>.supabase.co`, without `/rest/v1` or a trailing slash.
 3. Apply the database migrations (tables, row-level security, functions). Either:
    - **Dashboard:** open **SQL Editor**, paste each file from `supabase/migrations/` in
      filename order, and run it. Or
