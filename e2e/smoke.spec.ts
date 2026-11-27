@@ -21,3 +21,16 @@ test('sign-in page renders', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('legal pages render and are linked from the sign-in page', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto('/login')
+  await page.getByRole('link', { name: 'Legal notice' }).click()
+  await expect(page.getByRole('heading', { name: 'Legal notice' })).toBeVisible()
+  await page.getByRole('link', { name: 'Privacy' }).last().click()
+  await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible()
+  await expect(page.getByText('Supabase', { exact: false }).first()).toBeVisible()
+  expect(errors).toEqual([])
+})

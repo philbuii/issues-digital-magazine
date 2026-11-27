@@ -81,6 +81,13 @@ e2e/                      Playwright tests
   shuffles page order once (each member's spreads keep their order, see
   `features/magazines/page-order.ts` and its SQL twin `auto_publish_issue()`) and generates
   the table of contents. Nothing changes after that.
+  The one exception is account deletion (GDPR): `delete_my_account()` removes the user's
+  spreads from published issues too and renumbers the rest, unless the user chooses to keep
+  them anonymously (then `spreads.owner_id` and `assets.owner_id` are null; R2 keys use
+  `assets.folder_id`).
+- Privacy law (DSGVO): no third-party requests from the browser (fonts are self-hosted,
+  no analytics), only the auth cookies. Keep `/privacy` in step with what the app does
+  when you add a service or a new kind of personal data.
 - Spread designs are stored as Fabric.js JSON; images and fonts are referenced by asset id, never embedded.
 - Uploads: images up to 20 MB, fonts a few MB, about 100 MB per user on the free tier.
 

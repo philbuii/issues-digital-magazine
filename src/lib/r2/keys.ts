@@ -15,6 +15,12 @@ function assertSafe(value: string, pattern: RegExp, label: string) {
   if (!pattern.test(value)) throw new Error(`Invalid ${label}: ${value}`)
 }
 
+/** Everything one user uploaded lives under this prefix (used to delete an account). */
+export function userPrefix(userId: string) {
+  assertSafe(userId, SAFE_ID, 'user id')
+  return `users/${userId}/`
+}
+
 export function imageKey(userId: string, assetId: string, variant: ImageVariant, ext = 'webp') {
   assertSafe(userId, SAFE_ID, 'user id')
   assertSafe(assetId, SAFE_ID, 'asset id')
@@ -27,6 +33,14 @@ export function fontKey(userId: string, assetId: string, ext: 'ttf' | 'otf' | 'w
   assertSafe(userId, SAFE_ID, 'user id')
   assertSafe(assetId, SAFE_ID, 'asset id')
   return `users/${userId}/fonts/${assetId}.${ext}`
+}
+
+/** The asset id an object key belongs to (images/<id>/... or fonts/<id>.<ext>), if any. */
+export function assetIdFromKey(key: string): string | undefined {
+  return /^users\/[A-Za-z0-9-]+\/(?:images\/([A-Za-z0-9-]+)\/|fonts\/([A-Za-z0-9-]+)\.)/
+    .exec(key)
+    ?.slice(1)
+    .find((id) => id !== undefined)
 }
 
 export const UPLOAD_LIMITS = {
