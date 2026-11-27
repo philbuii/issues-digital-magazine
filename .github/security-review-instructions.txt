@@ -1,0 +1,20 @@
+Project-specific things to check in this repository (TanStack Start on Cloudflare
+Workers, Supabase Postgres with row-level security, Cloudflare R2 for files):
+
+- Privacy: members may only see their own spreads until an issue is published.
+  Every new table in supabase/migrations must enable row-level security and have
+  policies in the same migration. Flag policies that are too broad (for example
+  `using (true)`), SECURITY DEFINER functions without a fixed search_path, and
+  anything that lets a member read or change another member's unpublished spreads
+  or a published (locked) issue.
+- Server-only code: Supabase admin/service-role calls, secrets and R2 access must
+  only run in createServerFn handlers or server routes. Flag imports of
+  src/lib/supabase/server.ts or src/lib/r2/bucket.ts from code that reaches the
+  browser, and secrets in VITE_-prefixed environment variables.
+- Every private server function must check auth itself, not rely on a route's
+  beforeLoad. Flag server functions that read or write user data without
+  checking the signed-in user and their membership.
+- Uploads: check file size limits (images 20 MB, fonts a few MB), content type
+  checks, and that R2 object keys cannot be chosen or traversed by the user.
+- Spread designs are Fabric.js JSON from users. Flag places where that JSON or
+  other user text is rendered as HTML, used in URLs, or loaded without validation.
