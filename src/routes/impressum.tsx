@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { LegalPage } from '~/features/legal/legal-page'
 import { OPERATOR } from '~/features/legal/operator'
 
@@ -9,7 +9,11 @@ export const Route = createFileRoute('/impressum')({
 
 function ImpressumPage() {
   return (
-    <LegalPage title="Impressum">
+    <LegalPage
+      title="Impressum"
+      lang="de"
+      translation={<Link to="/legal-notice">English version</Link>}
+    >
       <section>
         <h2>Angaben gemäß § 5 DDG</h2>
         <p>

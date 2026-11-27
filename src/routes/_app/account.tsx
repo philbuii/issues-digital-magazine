@@ -82,7 +82,7 @@ function AccountPage() {
           choose to keep them without your name), your uploads and magazines only you belong to.
           Group magazines with other members pass to the member who joined first. This cannot be
           undone. See the{' '}
-          <Link to="/datenschutz" className="underline">
+          <Link to="/privacy" className="underline">
             privacy policy
           </Link>{' '}
           for details.

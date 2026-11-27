@@ -14,7 +14,11 @@ export const Route = createFileRoute('/datenschutz')({
 
 function PrivacyPage() {
   return (
-    <LegalPage title="Datenschutzerklärung">
+    <LegalPage
+      title="Datenschutzerklärung"
+      lang="de"
+      translation={<Link to="/privacy">English version</Link>}
+    >
       <p>
         Hier steht, welche Daten Issues über dich speichert, wofür, wer sie zu sehen bekommt und
         welche Rechte du hast. Kurz gesagt: Wir speichern nur, was die App zum Funktionieren
@@ -180,7 +184,7 @@ function PrivacyPage() {
         </ul>
         <p>
           Einen Download deiner Daten und die Löschung deines Kontos findest du jederzeit selbst
-          unter <Link to="/account">Konto</Link>. Für alles andere schreib uns an{' '}
+          unter <Link to="/account">Account</Link>. Für alles andere schreib uns an{' '}
           <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.
         </p>
         <p>

@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as LegalNoticeRouteImport } from './routes/legal-notice'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
@@ -46,9 +48,19 @@ const ImpressumRoute = ImpressumRouteImport.update({
   path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalNoticeRoute = LegalNoticeRouteImport.update({
+  id: '/legal-notice',
+  path: '/legal-notice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAccountRoute = AppAccountRouteImport.update({
@@ -116,7 +128,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/account': typeof AppAccountRoute
   '/library': typeof AppLibraryRoute
   '/api/account': typeof ApiAccountRoute
@@ -134,7 +148,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/account': typeof AppAccountRoute
   '/library': typeof AppLibraryRoute
   '/api/account': typeof ApiAccountRoute
@@ -154,7 +170,9 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/library': typeof AppLibraryRoute
   '/api/account': typeof ApiAccountRoute
@@ -174,7 +192,9 @@ export interface FileRouteTypes {
     | '/'
     | '/datenschutz'
     | '/impressum'
+    | '/legal-notice'
     | '/login'
+    | '/privacy'
     | '/account'
     | '/library'
     | '/api/account'
@@ -192,7 +212,9 @@ export interface FileRouteTypes {
     | '/'
     | '/datenschutz'
     | '/impressum'
+    | '/legal-notice'
     | '/login'
+    | '/privacy'
     | '/account'
     | '/library'
     | '/api/account'
@@ -211,7 +233,9 @@ export interface FileRouteTypes {
     | '/_app'
     | '/datenschutz'
     | '/impressum'
+    | '/legal-notice'
     | '/login'
+    | '/privacy'
     | '/_app/account'
     | '/_app/library'
     | '/api/account'
@@ -231,7 +255,9 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DatenschutzRoute: typeof DatenschutzRoute
   ImpressumRoute: typeof ImpressumRoute
+  LegalNoticeRoute: typeof LegalNoticeRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -267,11 +293,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal-notice': {
+      id: '/legal-notice'
+      path: '/legal-notice'
+      fullPath: '/legal-notice'
+      preLoaderRoute: typeof LegalNoticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/account': {
@@ -402,7 +442,9 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DatenschutzRoute: DatenschutzRoute,
   ImpressumRoute: ImpressumRoute,
+  LegalNoticeRoute: LegalNoticeRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,

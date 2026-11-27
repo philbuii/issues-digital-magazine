@@ -172,8 +172,8 @@ function LoginPage() {
         {mode === 'sign-up'
           ? 'By creating an account you confirm that you have read our '
           : 'We process your data as described in our '}
-        <Link to="/datenschutz" className="hover:text-foreground underline">
-          privacy policy (Datenschutzerklärung)
+        <Link to="/privacy" className="hover:text-foreground underline">
+          privacy policy
         </Link>
         . Issues only uses the cookies needed to keep you signed in, no tracking.
       </p>

@@ -86,7 +86,7 @@ e2e/                      Playwright tests
   them anonymously (then `spreads.owner_id` and `assets.owner_id` are null; R2 keys use
   `assets.folder_id`).
 - Privacy law (DSGVO): no third-party requests from the browser (fonts are self-hosted,
-  no analytics), only the auth cookies. Keep `/datenschutz` in step with what the app does
+  no analytics), only the auth cookies. Keep `/privacy` and `/datenschutz` in step with what the app does
   when you add a service or a new kind of personal data.
 - Spread designs are stored as Fabric.js JSON; images and fonts are referenced by asset id, never embedded.
 - Uploads: images up to 20 MB, fonts a few MB, about 100 MB per user on the free tier.

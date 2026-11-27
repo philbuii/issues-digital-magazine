@@ -22,15 +22,21 @@ test('sign-in page renders', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('legal pages render and are linked from the sign-in page', async ({ page }) => {
+test('legal pages render in English and German and are linked from the sign-in page', async ({
+  page,
+}) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Impressum' }).click()
+  await page.getByRole('link', { name: 'Legal notice' }).click()
+  await expect(page.getByRole('heading', { name: 'Legal notice' })).toBeVisible()
+  await page.getByRole('link', { name: /Deutsche Fassung/ }).click()
   await expect(page.getByRole('heading', { name: 'Impressum' })).toBeVisible()
-  await page.getByRole('link', { name: 'Datenschutz' }).last().click()
-  await expect(page.getByRole('heading', { name: 'Datenschutzerklärung' })).toBeVisible()
+  await page.getByRole('link', { name: 'Privacy' }).last().click()
+  await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible()
   await expect(page.getByText('Supabase', { exact: false }).first()).toBeVisible()
+  await page.getByRole('link', { name: /Deutsche Fassung/ }).click()
+  await expect(page.getByRole('heading', { name: 'Datenschutzerklärung' })).toBeVisible()
   expect(errors).toEqual([])
 })
