@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { getCookies, setCookie } from '@tanstack/react-start/server'
 import { requirePublicEnv } from '~/lib/env'
+import type { Database } from './database.types'
 
 /**
  * Supabase client for server functions and server routes. Reads and refreshes the
@@ -8,7 +9,7 @@ import { requirePublicEnv } from '~/lib/env'
  * Call it inside a request (createServerFn handler or server route), never at module scope.
  */
 export function getSupabaseServerClient() {
-  return createServerClient(
+  return createServerClient<Database>(
     requirePublicEnv('supabaseUrl'),
     requirePublicEnv('supabasePublishableKey'),
     {

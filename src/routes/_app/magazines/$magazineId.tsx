@@ -1,0 +1,64 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createFileRoute } from '@tanstack/react-router'
+import { Button } from '~/components/ui/button'
+import { createIssue, issuesQuery, magazineKeys, magazineQuery } from '~/features/magazines/api'
+import { CurrentIssue } from '~/features/magazines/components/current-issue'
+import { MembersPanel } from '~/features/magazines/components/members-panel'
+import { PublishedIssues } from '~/features/magazines/components/published-issues'
+
+export const Route = createFileRoute('/_app/magazines/$magazineId')({
+  component: MagazinePage,
+})
+
+function MagazinePage() {
+  const { magazineId } = Route.useParams()
+  const { user } = Route.useRouteContext()
+  const queryClient = useQueryClient()
+  const magazine = useQuery(magazineQuery(magazineId))
+  const issues = useQuery(issuesQuery(magazineId))
+  const open = useMutation({
+    mutationFn: () => createIssue(magazineId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: magazineKeys.issues(magazineId) }),
+  })
+
+  if (magazine.isPending || issues.isPending) {
+    return <p className="text-muted-foreground p-6 text-sm">Loading…</p>
+  }
+  if (magazine.error || issues.error) {
+    return (
+      <p className="text-destructive p-6 text-sm">
+        {(magazine.error ?? issues.error)?.message ?? 'Could not load this magazine.'}
+      </p>
+    )
+  }
+
+  const draft = issues.data.find((issue) => issue.status === 'draft')
+  const published = issues.data.filter((issue) => issue.status === 'published')
+  const isOwner = magazine.data.owner_id === user.id
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-6 py-10">
+      <header className="flex flex-col gap-1">
+        <h1 className="font-serif text-4xl tracking-tight">{magazine.data.title}</h1>
+        <p className="text-muted-foreground text-sm">
+          {magazine.data.type === 'solo' ? 'Solo magazine' : 'Group magazine'}
+        </p>
+      </header>
+
+      {draft ? (
+        <CurrentIssue magazine={magazine.data} issue={draft} userId={user.id} />
+      ) : (
+        isOwner && (
+          <div>
+            <Button onClick={() => open.mutate()} disabled={open.isPending}>
+              Open a new issue
+            </Button>
+          </div>
+        )
+      )}
+
+      <PublishedIssues issues={published} />
+      {magazine.data.type === 'group' && <MembersPanel magazine={magazine.data} userId={user.id} />}
+    </main>
+  )
+}

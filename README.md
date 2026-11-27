@@ -21,7 +21,29 @@ The home page works without Supabase values; features that talk to the database 
 ```bash
 npm run check      # lint, format, types, unit tests
 npm run test:e2e   # Playwright smoke test (first time: npx playwright install chromium)
+npm run test:db    # migrations + row-level security tests against a plain Postgres (see below)
 ```
+
+### Local Supabase (optional, needs Docker)
+
+The easiest way to try the whole app locally, without touching the real project:
+
+```bash
+npx supabase init            # once; creates supabase/config.* (don't commit secrets)
+npx supabase start           # starts Postgres, Auth and the API, applies supabase/migrations
+```
+
+Put the printed `API_URL` and `PUBLISHABLE_KEY` into `.env.local` as `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY`, run `npm run dev`, and sign up with any email (local Auth
+doesn't send confirmation mails). The full end-to-end test runs against it:
+
+```bash
+E2E_FULL_FLOW=1 npm run test:e2e -- full-flow
+```
+
+`npm run test:db` needs a Postgres you can reach with `psql` (set `PGHOST`, `PGUSER`,
+`PGPASSWORD`); with the local Supabase running: `PGHOST=127.0.0.1 PGPORT=54322 PGUSER=postgres
+PGPASSWORD=postgres npm run test:db`. CI runs it on every PR.
 
 ## One-time setup (cloud accounts)
 
@@ -32,7 +54,24 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 1. Create a project at [supabase.com](https://supabase.com) in **Central EU (Frankfurt)**.
 2. In **Project Settings → API**, copy the project URL and the **publishable** key into
    `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. Login providers (email, magic link, Google, Apple) are set up in Phase 1.
+3. Apply the database migrations (tables, row-level security, functions). Either:
+   - **Dashboard:** open **SQL Editor**, paste each file from `supabase/migrations/` in
+     filename order, and run it. Or
+   - **CLI:** `npx supabase login`, `npx supabase link --project-ref <ref>`, then
+     `npx supabase db push`.
+4. **Authentication → URL Configuration:**
+   - Site URL: `https://issues-digital-magazine.philipbui1009.workers.dev` (later your domain).
+   - Redirect URLs: add `https://issues-digital-magazine.philipbui1009.workers.dev/**`,
+     `https://*-issues-digital-magazine.philipbui1009.workers.dev/**` (PR previews) and
+     `http://localhost:3000/**`.
+5. **Authentication → Sign In / Providers:**
+   - Email is on by default (password and magic link both use it). "Confirm email" can stay on.
+   - Google: create an OAuth client in Google Cloud (type "Web application") with the
+     redirect URI Supabase shows, then paste client ID and secret into Supabase.
+   - Apple: needs an Apple Developer account (99 $/year): a Services ID, a key and the
+     redirect URI from Supabase. Until then the "Continue with Apple" button shows an error.
+6. Supabase's built-in email sender is rate-limited (a few mails per hour). Before inviting
+   friends, add an SMTP provider under **Authentication → Emails → SMTP Settings**.
 
 ### 2. Cloudflare R2 (images and fonts)
 
