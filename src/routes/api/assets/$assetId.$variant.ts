@@ -24,15 +24,15 @@ export const Route = createFileRoute('/api/assets/$assetId/$variant')({
 
         const { data: asset } = await supabase
           .from('assets')
-          .select('id, owner_id, ext, type')
+          .select('id, folder_id, ext, type')
           .eq('id', assetId)
           .maybeSingle()
         if (!asset || asset.type !== 'image') return new Response('Not found', { status: 404 })
 
         const key =
           variant === 'original'
-            ? imageKey(asset.owner_id, asset.id, 'original', asset.ext)
-            : imageKey(asset.owner_id, asset.id, 'editor')
+            ? imageKey(asset.folder_id, asset.id, 'original', asset.ext)
+            : imageKey(asset.folder_id, asset.id, 'editor')
         const object = await getAssetsBucket().get(key)
         if (!object) return new Response('Not found', { status: 404 })
 

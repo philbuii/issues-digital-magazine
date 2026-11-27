@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
+import { LegalLinks } from '~/features/legal/legal-links'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -21,6 +22,7 @@ function Home() {
           <Link to="/login">Log in or sign up</Link>
         </Button>
       </div>
+      <LegalLinks className="mt-8" />
     </main>
   )
 }
