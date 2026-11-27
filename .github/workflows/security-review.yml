@@ -1,0 +1,50 @@
+name: Security review
+
+# Claude reads the changes in every pull request, looks for security problems
+# (missing row-level security, leaked secrets, unchecked input, ...) and
+# comments its findings on the PR. Needs the repository secret ANTHROPIC_API_KEY.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: security-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude security review
+    runs-on: ubuntu-latest
+    # Dependabot PRs cannot read repository secrets, and their changes are
+    # version bumps only, so skip them.
+    if: github.actor != 'dependabot[bot]'
+    steps:
+      - name: Check for API key
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY secret is not set, skipping the security review."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+
+      - uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda # main, 2026-11
+        if: steps.key.outputs.present == 'true'
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          exclude-directories: node_modules,dist,public/fonts
+          custom-security-scan-instructions: .github/security-review-instructions.txt
