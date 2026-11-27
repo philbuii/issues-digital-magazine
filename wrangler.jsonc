@@ -10,4 +10,11 @@
   "r2_buckets": [
     { "binding": "ASSETS_BUCKET", "bucket_name": "issues-assets", "jurisdiction": "eu" },
   ],
+  // Preview deployments (one per PR) get their own bucket, so they never touch real uploads:
+  //   npx wrangler r2 bucket create issues-assets-preview --jurisdiction eu
+  "previews": {
+    "r2_buckets": [
+      { "binding": "ASSETS_BUCKET", "bucket_name": "issues-assets-preview", "jurisdiction": "eu" },
+    ],
+  },
 }
