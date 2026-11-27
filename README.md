@@ -103,5 +103,5 @@ smoke test on every PR.
 The app runs at **https://issuesmag.app**. `wrangler.jsonc` attaches it to the Worker as a
 custom domain on every deploy, so the domain must be a zone in the same Cloudflare account
 (bought through Cloudflare Registrar, or added under **Add a domain** with Cloudflare's
-nameservers). Cloudflare creates the DNS record and certificate itself. The
-`*.workers.dev` address keeps working, and PR previews stay on `workers.dev`.
+nameservers). Cloudflare creates the DNS record and certificate itself. Production is only
+served on the domain; PR previews get their own `*.workers.dev` URL (`preview_urls`).
