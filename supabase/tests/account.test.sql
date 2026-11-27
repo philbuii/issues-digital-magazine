@@ -170,6 +170,11 @@ values ('00000000-0000-0000-0000-00000000aa02', '00000000-0000-0000-0000-0000000
 insert into public.spread_versions (spread_id, design)
 select id, '{"version":"7","objects":[{"type":"Image","assetId":"00000000-0000-0000-0000-00000000aa02"}]}'::jsonb
 from public.spreads where title = 'G1';
+-- now() is the same for the whole test transaction, so date the older version back to
+-- make "latest version" well defined.
+update public.spread_versions v set created_at = now() - interval '1 minute'
+from public.spreads s
+where s.id = v.spread_id and s.title = 'G1' and v.design -> 'objects' -> 0 ->> 'type' = 'Rect';
 
 select pg_temp.test_as('00000000-0000-0000-0000-0000000000a7');
 do $$ begin
