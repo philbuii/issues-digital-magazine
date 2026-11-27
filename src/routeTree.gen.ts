@@ -11,8 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DatenschutzRouteImport } from './routes/datenschutz'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
+import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
@@ -32,15 +36,35 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DatenschutzRoute = DatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLibraryRoute = AppLibraryRouteImport.update({
   id: '/library',
   path: '/library',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiAccountRoute = ApiAccountRouteImport.update({
+  id: '/api/account',
+  path: '/api/account',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAssetsRoute = ApiAssetsRouteImport.update({
   id: '/api/assets',
@@ -90,8 +114,12 @@ const ApiAssetsAssetIdVariantRoute = ApiAssetsAssetIdVariantRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/account': typeof AppAccountRoute
   '/library': typeof AppLibraryRoute
+  '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -104,8 +132,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/account': typeof AppAccountRoute
   '/library': typeof AppLibraryRoute
+  '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -120,8 +152,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
+  '/_app/account': typeof AppAccountRoute
   '/_app/library': typeof AppLibraryRoute
+  '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -136,8 +172,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/account'
     | '/library'
+    | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
@@ -150,8 +190,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/account'
     | '/library'
+    | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
@@ -165,8 +209,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/datenschutz'
+    | '/impressum'
     | '/login'
+    | '/_app/account'
     | '/_app/library'
+    | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/_app/cover/$issueId'
@@ -181,7 +229,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  DatenschutzRoute: typeof DatenschutzRoute
+  ImpressumRoute: typeof ImpressumRoute
   LoginRoute: typeof LoginRoute
+  ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
 }
@@ -202,6 +253,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/datenschutz': {
+      id: '/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/datenschutz'
+      preLoaderRoute: typeof DatenschutzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -209,12 +274,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/library': {
       id: '/_app/library'
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof AppLibraryRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/account': {
+      id: '/api/account'
+      path: '/api/account'
+      fullPath: '/api/account'
+      preLoaderRoute: typeof ApiAccountRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/assets': {
       id: '/api/assets'
@@ -283,6 +362,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppCoverIssueIdRoute: typeof AppCoverIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
@@ -293,6 +373,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppCoverIssueIdRoute: AppCoverIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
@@ -319,7 +400,10 @@ const ApiAssetsRouteWithChildren = ApiAssetsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  DatenschutzRoute: DatenschutzRoute,
+  ImpressumRoute: ImpressumRoute,
   LoginRoute: LoginRoute,
+  ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,
 }

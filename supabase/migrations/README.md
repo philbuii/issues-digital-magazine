@@ -38,9 +38,22 @@ Members must never be able to read another member's spreads before the issue is 
 - `library_issues` is a view (with the caller's rights) of the published issues of the
   user's magazines, for the library page.
 
+## Data export and account deletion (20261128090000_account_deletion_export.sql)
+
+- `export_my_data()` returns everything stored about the caller as JSON (account email,
+  profile, magazines, spreads with their current design, uploads). The account page
+  downloads it as a file (GDPR Art. 15/20).
+- `delete_my_account()` deletes the caller (GDPR Art. 17): group magazines with other
+  members pass to the member who joined first, other owned magazines are deleted, all the
+  caller's spreads are deleted (also in published issues, whose positions and table of
+  contents are then renumbered), and finally the `auth.users` row, which cascades to the
+  profile, memberships and asset rows. The R2 files are deleted by `DELETE /api/account`
+  (`src/routes/api/account.ts`), which calls this function.
+
 ## Tests
 
 `supabase/tests/rls.test.sql` acts as different users and checks the rules above.
 `supabase/tests/auto-publish.test.sql` checks publishing at the deadline and the library.
+`supabase/tests/account.test.sql` checks the data export and account deletion.
 `supabase/tests/run.sh` applies all migrations to a fresh database (with a small stand-in for
 Supabase's `auth` schema, `supabase-stub.sql`) and runs the tests. CI runs it on every PR.

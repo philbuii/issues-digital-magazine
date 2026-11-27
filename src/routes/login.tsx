@@ -1,8 +1,9 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { LegalLinks } from '~/features/legal/legal-links'
 import { safeRedirectPath } from '~/lib/auth'
 import { getSupabaseBrowserClient } from '~/lib/supabase/client'
 
@@ -166,6 +167,17 @@ function LoginPage() {
           Continue with Apple
         </Button>
       </div>
+
+      <p className="text-muted-foreground text-xs">
+        {mode === 'sign-up'
+          ? 'By creating an account you confirm that you have read our '
+          : 'We process your data as described in our '}
+        <Link to="/datenschutz" className="hover:text-foreground underline">
+          privacy policy (Datenschutzerklärung)
+        </Link>
+        . Issues only uses the cookies needed to keep you signed in, no tracking.
+      </p>
+      <LegalLinks />
     </main>
   )
 }

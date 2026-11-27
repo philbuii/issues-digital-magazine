@@ -1,6 +1,7 @@
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '~/components/ui/button'
+import { LegalLinks } from '~/features/legal/legal-links'
 import { getCurrentUser } from '~/lib/auth'
 import { getSupabaseBrowserClient } from '~/lib/supabase/client'
 
@@ -54,7 +55,13 @@ function AppLayout() {
           </Link>
         </nav>
         <div className="flex items-center gap-3 text-sm">
-          <span className="text-muted-foreground">{user.email}</span>
+          <LegalLinks className="hidden sm:flex" />
+          <Link
+            to="/account"
+            className="text-muted-foreground hover:text-foreground data-[status=active]:text-foreground"
+          >
+            {user.email ?? 'Account'}
+          </Link>
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>
             Log out
           </Button>

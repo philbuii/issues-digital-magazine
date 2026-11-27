@@ -278,6 +278,8 @@ export type Database = {
       my_storage_bytes: { Args: Record<PropertyKey, never>; Returns: number }
       auto_publish_issue: { Args: { p_issue_id: string }; Returns: boolean }
       publish_due_issues: { Args: Record<PropertyKey, never>; Returns: number }
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       magazine_type: 'group' | 'solo'

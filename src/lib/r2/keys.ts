@@ -15,6 +15,12 @@ function assertSafe(value: string, pattern: RegExp, label: string) {
   if (!pattern.test(value)) throw new Error(`Invalid ${label}: ${value}`)
 }
 
+/** Everything one user uploaded lives under this prefix (used to delete an account). */
+export function userPrefix(userId: string) {
+  assertSafe(userId, SAFE_ID, 'user id')
+  return `users/${userId}/`
+}
+
 export function imageKey(userId: string, assetId: string, variant: ImageVariant, ext = 'webp') {
   assertSafe(userId, SAFE_ID, 'user id')
   assertSafe(assetId, SAFE_ID, 'asset id')
