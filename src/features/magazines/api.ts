@@ -3,6 +3,7 @@ import { parseDesign, type Design } from '~/lib/design'
 import { getSupabaseBrowserClient } from '~/lib/supabase/client'
 import type { Enums, Tables } from '~/lib/supabase/database.types'
 import { check, unwrap } from '~/lib/supabase/unwrap'
+import { buildLibrary } from './library'
 import { planPublication } from './publish'
 
 /**
@@ -30,6 +31,7 @@ export const magazineKeys = {
   progress: (issueId: string) => ['issues', issueId, 'progress'] as const,
   published: (issueId: string) => ['issues', issueId, 'published'] as const,
   invite: (code: string) => ['invite', code] as const,
+  library: () => ['library'] as const,
 }
 
 export function myMagazinesQuery(userId: string) {
@@ -42,6 +44,19 @@ export function myMagazinesQuery(userId: string) {
           .select('*, magazine_members!inner(user_id)')
           .eq('magazine_members.user_id', userId)
           .order('created_at', { ascending: false }),
+      ),
+  })
+}
+
+/** Published issues of all the user's magazines, grouped into shelves. */
+export function libraryQuery() {
+  return queryOptions({
+    queryKey: magazineKeys.library(),
+    queryFn: async () =>
+      buildLibrary(
+        unwrap(
+          await db().from('library_issues').select('*').order('published_at', { ascending: false }),
+        ),
       ),
   })
 }

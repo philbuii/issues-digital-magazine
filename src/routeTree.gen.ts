@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
@@ -35,6 +36,11 @@ const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppLibraryRoute = AppLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiAssetsRoute = ApiAssetsRouteImport.update({
   id: '/api/assets',
@@ -85,6 +91,7 @@ const ApiAssetsAssetIdVariantRoute = ApiAssetsAssetIdVariantRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/library': typeof AppLibraryRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/library': typeof AppLibraryRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/library': typeof AppLibraryRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/library'
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/library'
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/login'
+    | '/_app/library'
     | '/api/assets'
     | '/auth/callback'
     | '/_app/cover/$issueId'
@@ -196,6 +208,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/library': {
+      id: '/_app/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AppLibraryRouteImport
+      parentRoute: typeof AppRoute
     }
     '/api/assets': {
       id: '/api/assets'
@@ -264,6 +283,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppLibraryRoute: typeof AppLibraryRoute
   AppCoverIssueIdRoute: typeof AppCoverIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
   AppJoinCodeRoute: typeof AppJoinCodeRoute
@@ -273,6 +293,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppLibraryRoute: AppLibraryRoute,
   AppCoverIssueIdRoute: AppCoverIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
   AppJoinCodeRoute: AppJoinCodeRoute,

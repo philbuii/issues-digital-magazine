@@ -76,5 +76,9 @@ test('make, publish and read an issue together', async ({ browser }) => {
   await anna.page.keyboard.press('ArrowRight')
   await expect(anna.page.getByText('Pages 2–3')).toBeVisible()
 
+  // Ben finds the issue in the library.
+  await ben.page.getByRole('link', { name: 'Library' }).click()
+  await expect(ben.page.getByRole('link', { name: /Issue 1.*2 double pages/ })).toBeVisible()
+
   expect([...anna.errors, ...ben.errors]).toEqual([])
 })

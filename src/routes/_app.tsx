@@ -35,9 +35,24 @@ function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex h-12 shrink-0 items-center justify-between border-b px-4">
-        <Link to="/magazines" className="font-serif text-xl tracking-tight">
-          Issues
-        </Link>
+        <nav className="flex items-center gap-5">
+          <Link to="/magazines" className="font-serif text-xl tracking-tight">
+            Issues
+          </Link>
+          <Link
+            to="/magazines"
+            activeOptions={{ exact: true }}
+            className="text-muted-foreground hover:text-foreground data-[status=active]:text-foreground text-sm"
+          >
+            Magazines
+          </Link>
+          <Link
+            to="/library"
+            className="text-muted-foreground hover:text-foreground data-[status=active]:text-foreground text-sm"
+          >
+            Library
+          </Link>
+        </nav>
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">{user.email}</span>
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>

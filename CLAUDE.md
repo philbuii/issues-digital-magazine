@@ -76,9 +76,11 @@ e2e/                      Playwright tests
   with Supabase row-level security, not just the UI.
 - A spread is one A4 double page (420 × 297 mm), see `src/lib/page-format.ts`. The cover is a
   double page too: right half = front cover, left half = back cover.
-- Only a magazine's owner publishes. Publishing locks the issue, shuffles page order once
-  (each member's spreads keep their order, see `features/magazines/page-order.ts`) and
-  generates the table of contents. Nothing changes after that.
+- Only a magazine's owner publishes by hand; otherwise the issue publishes itself when its
+  deadline passes (pg_cron, `publish_due_issues()` in SQL). Publishing locks the issue,
+  shuffles page order once (each member's spreads keep their order, see
+  `features/magazines/page-order.ts` and its SQL twin `auto_publish_issue()`) and generates
+  the table of contents. Nothing changes after that.
 - Spread designs are stored as Fabric.js JSON; images and fonts are referenced by asset id, never embedded.
 - Uploads: images up to 20 MB, fonts a few MB, about 100 MB per user on the free tier.
 

@@ -79,7 +79,7 @@ export function CurrentIssue({
           {issue.title ? `: ${issue.title}` : ''}
         </h2>
         <span className="text-muted-foreground text-sm">
-          Open for editing until {deadline.toLocaleDateString()}
+          Publishes automatically on {deadline.toLocaleDateString()}
         </span>
       </div>
 
@@ -166,7 +166,7 @@ export function CurrentIssue({
               <Input id="issue-title" name="title" defaultValue={issue.title} maxLength={120} />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="issue-deadline">Editing deadline</Label>
+              <Label htmlFor="issue-deadline">Deadline (publishes automatically)</Label>
               <Input
                 id="issue-deadline"
                 name="deadline"
