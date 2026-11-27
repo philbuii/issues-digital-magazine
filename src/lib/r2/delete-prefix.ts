@@ -9,10 +9,15 @@ export interface PrefixBucket {
 }
 
 /**
- * Deletes every object whose key starts with `prefix` and returns how many were deleted.
- * Used when a user deletes their account (prefix `users/<id>/`).
+ * Deletes every object whose key starts with `prefix` (except those `keep` returns true
+ * for) and returns how many were deleted. Used when a user deletes their account
+ * (prefix `users/<id>/`).
  */
-export async function deletePrefix(bucket: PrefixBucket, prefix: string): Promise<number> {
+export async function deletePrefix(
+  bucket: PrefixBucket,
+  prefix: string,
+  keep: (key: string) => boolean = () => false,
+): Promise<number> {
   if (!prefix.endsWith('/') || prefix.length < 3) {
     throw new Error(`Refusing to delete a prefix that is not a folder: "${prefix}"`)
   }
@@ -20,7 +25,7 @@ export async function deletePrefix(bucket: PrefixBucket, prefix: string): Promis
   let cursor: string | undefined
   do {
     const page = await bucket.list({ prefix, cursor, limit: 1000 })
-    const keys = page.objects.map((object) => object.key)
+    const keys = page.objects.map((object) => object.key).filter((key) => !keep(key))
     if (keys.length > 0) {
       await bucket.delete(keys)
       deleted += keys.length

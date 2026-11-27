@@ -139,15 +139,25 @@ function PrivacyPage() {
         <ul>
           <li>dein Konto, dein Profil und deine Mitgliedschaften,</li>
           <li>
-            alle deine Doppelseiten, auch in bereits veröffentlichten Ausgaben (die übrigen Seiten
-            rücken nach, dein Name verschwindet aus dem Inhaltsverzeichnis),
+            alle deine Doppelseiten in noch offenen Ausgaben und, wenn du nichts anderes wählst,
+            auch in bereits veröffentlichten Ausgaben (die übrigen Seiten rücken nach, dein Name
+            verschwindet aus dem Inhaltsverzeichnis),
           </li>
-          <li>alle deine hochgeladenen Bilder und Schriften,</li>
+          <li>deine hochgeladenen Bilder und Schriften,</li>
           <li>
             Magazine, die dir allein gehören. Gruppen-Magazine mit weiteren Mitgliedern gehen an das
             Mitglied über, das am längsten dabei ist.
           </li>
         </ul>
+        <p>
+          Beim Löschen kannst du selbst wählen, deine Seiten in bereits veröffentlichten Ausgaben zu
+          behalten, damit die Magazine deiner Freunde vollständig bleiben. Dann bleiben diese Seiten
+          (nur in ihrer letzten Fassung) und die darauf verwendeten Bilder und Schriften für die
+          Leser der Ausgabe sichtbar, ohne Verbindung zu deinem Konto. Statt deines Namens steht
+          dort „Former member“. Beachte, dass die Seiten selbst trotzdem persönliche Inhalte wie
+          Fotos oder Texte über dich enthalten können. Wenn du sie später doch entfernt haben
+          möchtest, schreib uns an <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.
+        </p>
         <p>
           Sicherungskopien und Server-Logs unserer Dienstleister werden nach deren
           Aufbewahrungsfristen automatisch überschrieben.

@@ -140,7 +140,8 @@ export type Database = {
         Row: {
           id: string
           issue_id: string
-          owner_id: string
+          /** Null for an anonymous page kept after its owner deleted their account. */
+          owner_id: string | null
           created_at: string
           position: number | null
           cover_thumbnail_asset_id: string | null
@@ -196,7 +197,10 @@ export type Database = {
       assets: {
         Row: {
           id: string
-          owner_id: string
+          /** Null for an upload kept on an anonymous page after its owner was deleted. */
+          owner_id: string | null
+          /** The R2 folder (users/<folder_id>/...); stays when the owner is deleted. */
+          folder_id: string
           type: Database['public']['Enums']['asset_type']
           ext: string
           mime_type: string
@@ -278,7 +282,7 @@ export type Database = {
       my_storage_bytes: { Args: Record<PropertyKey, never>; Returns: number }
       auto_publish_issue: { Args: { p_issue_id: string }; Returns: boolean }
       publish_due_issues: { Args: Record<PropertyKey, never>; Returns: number }
-      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
+      delete_my_account: { Args: { p_keep_published?: boolean }; Returns: string[] }
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {

@@ -86,8 +86,8 @@ select public.publish_due_issues();
 insert into public.spreads (issue_id, owner_id)
 select id, '00000000-0000-0000-0000-0000000000a7' from public.issues
 where magazine_id = (select value::uuid from k where key = 'club') and status = 'draft';
-insert into public.assets (owner_id, type, ext, mime_type, size_bytes)
-values ('00000000-0000-0000-0000-0000000000a7', 'image', 'png', 'image/png', 1000);
+insert into public.assets (id, owner_id, type, ext, mime_type, size_bytes)
+values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000000a7', 'image', 'png', 'image/png', 1000);
 
 -- Export.
 select pg_temp.test_as(null);
@@ -114,8 +114,12 @@ begin
     'export has no one else''s spreads');
 end $$;
 
--- Delete.
-select public.delete_my_account();
+-- Delete (default: pages go, also from published issues). Undone afterwards, to test
+-- the other choice on the same data.
+savepoint before_delete;
+do $$ begin
+  perform pg_temp.expect(public.delete_my_account() = '{}', 'nothing is kept by default');
+end $$;
 
 reset role;
 do $$
@@ -155,6 +159,79 @@ begin
      from jsonb_array_elements(v_toc) e
      join public.spreads s on s.id::text = e ->> 'spreadId'),
     'table of contents positions and pages match the spreads');
+end $$;
+
+rollback to savepoint before_delete;
+
+-- Second upload, used on Gina's published page G1 (which also gets an older version).
+reset role;
+insert into public.assets (id, owner_id, type, ext, mime_type, size_bytes)
+values ('00000000-0000-0000-0000-00000000aa02', '00000000-0000-0000-0000-0000000000a7', 'image', 'png', 'image/png', 500);
+insert into public.spread_versions (spread_id, design)
+select id, '{"version":"7","objects":[{"type":"Image","assetId":"00000000-0000-0000-0000-00000000aa02"}]}'::jsonb
+from public.spreads where title = 'G1';
+
+select pg_temp.test_as('00000000-0000-0000-0000-0000000000a7');
+do $$ begin
+  perform pg_temp.expect(
+    public.delete_my_account(true) = array['00000000-0000-0000-0000-00000000aa02'::uuid],
+    'returns the upload the kept page uses');
+end $$;
+
+reset role;
+do $$
+declare
+  v_gina uuid := '00000000-0000-0000-0000-0000000000a7';
+  v_issue uuid := (select value::uuid from k where key = 'issue');
+  v_toc jsonb := (select table_of_contents from public.issues where id = v_issue);
+begin
+  perform pg_temp.expect(not exists (select 1 from auth.users where id = v_gina), 'auth user is deleted (keep)');
+  perform pg_temp.expect(not exists (select 1 from public.profiles where id = v_gina), 'profile is deleted (keep)');
+  perform pg_temp.expect(
+    (select array_agg(title order by position) from public.spreads where issue_id = v_issue and owner_id is null)
+      is not null
+    and (select count(*) from public.spreads where issue_id = v_issue and owner_id is null) = 2,
+    'Gina''s published pages stay without an owner');
+  perform pg_temp.expect(
+    (select array_agg(position order by position) from public.spreads where issue_id = v_issue) = array[1, 2, 3, 4],
+    'the published issue keeps all its pages');
+  perform pg_temp.expect(
+    not exists (select 1 from public.spreads s join public.issues i on i.id = s.issue_id
+      where s.owner_id is null and i.status = 'draft'),
+    'pages in open issues are deleted');
+  perform pg_temp.expect(
+    (select count(*) from public.spread_versions v join public.spreads s on s.id = v.spread_id
+      where s.title = 'G1') = 1,
+    'only the latest version of a kept page stays');
+  perform pg_temp.expect(
+    exists (select 1 from public.assets where id = '00000000-0000-0000-0000-00000000aa02'
+      and owner_id is null and folder_id = v_gina),
+    'the used upload stays, without owner but with its folder');
+  perform pg_temp.expect(
+    not exists (select 1 from public.assets where id = '00000000-0000-0000-0000-00000000aa01'),
+    'the unused upload is deleted');
+  perform pg_temp.expect(jsonb_array_length(v_toc) = 4, 'the table of contents keeps 4 entries');
+  perform pg_temp.expect(
+    not exists (select 1 from jsonb_array_elements(v_toc) e
+      where e ->> 'ownerId' = v_gina::text or e ->> 'ownerName' = 'Gina'),
+    'Gina''s name is gone from the table of contents (keep)');
+  perform pg_temp.expect(
+    (select count(*) from jsonb_array_elements(v_toc) e where e ->> 'ownerName' = 'Former member') = 2,
+    'her pages are listed as a former member');
+  perform pg_temp.expect(
+    (select owner_id from public.magazines where id = (select value::uuid from k where key = 'club'))
+      = '00000000-0000-0000-0000-0000000000b7',
+    'the group magazine passes on (keep)');
+end $$;
+
+-- Hans can still read the anonymous page and its image.
+select pg_temp.test_as('00000000-0000-0000-0000-0000000000b7');
+do $$ begin
+  perform pg_temp.expect(
+    (select count(*) from public.spreads where owner_id is null) = 2, 'members still read the kept pages');
+  perform pg_temp.expect(
+    exists (select 1 from public.assets where id = '00000000-0000-0000-0000-00000000aa02'),
+    'members still read the kept image');
 end $$;
 
 rollback;

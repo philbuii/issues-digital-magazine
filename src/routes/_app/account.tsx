@@ -32,6 +32,7 @@ function AccountPage() {
   const navigate = useNavigate()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [confirmation, setConfirmation] = useState('')
+  const [keepPublished, setKeepPublished] = useState(false)
 
   const exportData = useMutation({
     mutationFn: exportMyData,
@@ -77,9 +78,10 @@ function AccountPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Delete account</h2>
         <p className="text-muted-foreground text-sm">
-          This deletes your account, all your double pages (also in published issues), your uploads
-          and magazines only you belong to. Group magazines with other members pass to the member
-          who joined first. This cannot be undone. See the{' '}
+          This deletes your account, all your double pages (also in published issues, unless you
+          choose to keep them without your name), your uploads and magazines only you belong to.
+          Group magazines with other members pass to the member who joined first. This cannot be
+          undone. See the{' '}
           <Link to="/datenschutz" className="underline">
             privacy policy
           </Link>{' '}
@@ -98,7 +100,10 @@ function AccountPage() {
         open={deleteOpen}
         onOpenChange={(open) => {
           setDeleteOpen(open)
-          if (!open) setConfirmation('')
+          if (!open) {
+            setConfirmation('')
+            setKeepPublished(false)
+          }
         }}
       >
         <DialogContent>
@@ -113,9 +118,24 @@ function AccountPage() {
             className="flex flex-col gap-2"
             onSubmit={(event) => {
               event.preventDefault()
-              if (confirmsDeletion(confirmation, user.email)) remove.mutate()
+              if (confirmsDeletion(confirmation, user.email)) remove.mutate({ keepPublished })
             }}
           >
+            <label className="mb-2 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={keepPublished}
+                onChange={(e) => setKeepPublished(e.target.checked)}
+              />
+              <span>
+                Keep my pages in published issues, without my name
+                <span className="text-muted-foreground block text-xs">
+                  Your friends keep their magazines complete. Your pages and the images on them stay
+                  in the issue, listed as &ldquo;Former member&rdquo;. Everything else is deleted.
+                </span>
+              </span>
+            </label>
             <Label htmlFor="confirm-delete">
               {user.email ? `Type ${user.email} to confirm` : 'Type DELETE to confirm'}
             </Label>

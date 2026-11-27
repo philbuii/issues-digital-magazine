@@ -44,6 +44,18 @@ describe('deletePrefix', () => {
     expect(stored.has('users/b/images/4/editor.webp')).toBe(true)
   })
 
+  it('keeps the objects the filter asks for', async () => {
+    const { bucket, stored } = fakeBucket(
+      ['users/a/images/1/original.png', 'users/a/images/1/editor.webp', 'users/a/images/2/x.png'],
+      1,
+    )
+    expect(await deletePrefix(bucket, 'users/a/', (key) => key.includes('/images/1/'))).toBe(1)
+    expect([...stored].sort()).toEqual([
+      'users/a/images/1/editor.webp',
+      'users/a/images/1/original.png',
+    ])
+  })
+
   it('does nothing when the folder is empty', async () => {
     const { bucket } = fakeBucket(['users/b/x'])
     expect(await deletePrefix(bucket, 'users/a/')).toBe(0)

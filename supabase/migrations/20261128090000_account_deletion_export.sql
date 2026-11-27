@@ -1,23 +1,60 @@
 -- GDPR: users can download their data (Art. 15/20) and delete their account (Art. 17).
 --
--- delete_my_account() removes everything that belongs to the caller:
+-- delete_my_account(p_keep_published) removes everything that belongs to the caller:
 --   * Group magazines they own pass to the member who joined first; magazines with no
 --     other member (and all solo magazines) are deleted with their issues.
---   * All their spreads are deleted, also in published issues. This is the one exception
---     to "nothing changes after publishing": the remaining pages close the gap and the
+--   * Spreads in open (draft) issues are always deleted.
+--   * Spreads in published issues: by default deleted too. This is the one exception to
+--     "nothing changes after publishing": the remaining pages close the gap and the
 --     table of contents is rebuilt, so the issue still reads correctly.
---   * Finally the auth user is deleted; the profile, memberships and asset rows go with
---     it (on delete cascade).
--- The image and font files in R2 are deleted by the server route that calls this
--- (src/routes/api/account.ts), because the database cannot reach R2.
+--     With p_keep_published = true (the user's own choice) they stay anonymously instead:
+--     owner_id becomes null, only the latest version is kept, the table of contents shows
+--     "Former member" instead of the name, and the images and fonts those pages or
+--     published covers use stay (also without an owner). Everything else is deleted.
+--   * Finally the auth user is deleted; the profile, memberships and the other asset rows
+--     go with it (on delete cascade / set null).
+-- It returns the ids of the uploads that were kept. The server route that calls it
+-- (src/routes/api/account.ts) deletes all other files in R2, which the database cannot reach.
 
-create function public.delete_my_account()
-returns void
+-- Published spreads and their images can outlive their owner (anonymous pages).
+alter table public.spreads alter column owner_id drop not null;
+alter table public.spreads drop constraint spreads_owner_id_fkey;
+alter table public.spreads add constraint spreads_owner_id_fkey
+  foreign key (owner_id) references public.profiles (id) on delete set null;
+
+alter table public.assets alter column owner_id drop not null;
+alter table public.assets drop constraint assets_owner_id_fkey;
+alter table public.assets add constraint assets_owner_id_fkey
+  foreign key (owner_id) references public.profiles (id) on delete set null;
+
+-- The R2 folder an asset lives in (users/<folder_id>/...). Equal to owner_id, but kept
+-- when the owner is deleted, so anonymous pages still find their images.
+alter table public.assets add column folder_id uuid;
+update public.assets set folder_id = owner_id;
+alter table public.assets alter column folder_id set not null;
+
+create function public.assets_set_folder()
+returns trigger
+language plpgsql set search_path = ''
+as $$
+begin
+  new.folder_id := new.owner_id;
+  return new;
+end;
+$$;
+
+create trigger assets_set_folder
+  before insert on public.assets
+  for each row execute function public.assets_set_folder();
+
+create function public.delete_my_account(p_keep_published boolean default false)
+returns uuid[]
 language plpgsql security definer set search_path = ''
 as $$
 declare
   v_user uuid := (select auth.uid());
   v_issues uuid[];
+  v_kept_assets uuid[] := '{}';
 begin
   if v_user is null then
     raise exception 'Not signed in' using errcode = '42501';
@@ -37,46 +74,103 @@ begin
 
   delete from public.magazines where owner_id = v_user;
 
-  -- Published issues that will lose pages.
-  select coalesce(array_agg(distinct s.issue_id), '{}') into v_issues
-  from public.spreads s
-  join public.issues i on i.id = s.issue_id
-  where s.owner_id = v_user and i.status = 'published';
+  -- Open issues: always delete.
+  delete from public.spreads s
+  using public.issues i
+  where s.issue_id = i.id and s.owner_id = v_user and i.status = 'draft';
 
-  delete from public.spreads where owner_id = v_user;
+  if p_keep_published then
+    -- Keep only the latest version of each remaining (published) spread.
+    delete from public.spread_versions v
+    using public.spreads s
+    where v.spread_id = s.id
+      and s.owner_id = v_user
+      and v.id <> (
+        select v2.id from public.spread_versions v2
+        where v2.spread_id = s.id
+        order by v2.created_at desc, v2.id desc
+        limit 1
+      );
 
-  -- Close the gaps (two steps, because positions are unique per issue).
-  update public.spreads set position = position + 100000
-  where issue_id = any (v_issues);
-  update public.spreads s
-  set position = r.new_position
-  from (
-    select id, row_number() over (partition by issue_id order by position) as new_position
-    from public.spreads
-    where issue_id = any (v_issues)
-  ) r
-  where s.id = r.id;
-
-  -- Rebuild the table of contents from the remaining pages.
-  update public.issues i
-  set table_of_contents = (
-    select coalesce(
-      jsonb_agg(
-        e || jsonb_build_object(
-          'position', s.position,
-          'firstPage', s.position * 2,
-          'lastPage', s.position * 2 + 1
+    -- Uploads still used by those pages or by published covers stay.
+    select coalesce(array_agg(a.id), '{}') into v_kept_assets
+    from public.assets a
+    where a.owner_id = v_user
+      and (
+        exists (
+          select 1 from public.spread_versions v
+          join public.spreads s on s.id = v.spread_id
+          where s.owner_id = v_user and a.id = any (v.asset_ids)
         )
-        order by s.position
-      ),
-      '[]'::jsonb
+        or exists (
+          select 1 from public.issues i
+          where i.status = 'published' and a.id = any (i.cover_asset_ids)
+        )
+      );
+    delete from public.assets where owner_id = v_user and id <> all (v_kept_assets);
+
+    -- Remove the name from the tables of contents.
+    update public.issues i
+    set table_of_contents = (
+      select coalesce(jsonb_agg(
+        case when e ->> 'ownerId' = v_user::text
+          then e || jsonb_build_object('ownerId', '', 'ownerName', 'Former member')
+          else e
+        end
+        order by ord
+      ), '[]'::jsonb)
+      from jsonb_array_elements(i.table_of_contents) with ordinality as t (e, ord)
     )
-    from jsonb_array_elements(coalesce(i.table_of_contents, '[]'::jsonb)) e
-    join public.spreads s on s.id::text = e ->> 'spreadId' and s.issue_id = i.id
-  )
-  where i.id = any (v_issues);
+    where i.status = 'published'
+      and jsonb_typeof(i.table_of_contents) = 'array'
+      and exists (
+        select 1 from jsonb_array_elements(i.table_of_contents) e
+        where e ->> 'ownerId' = v_user::text
+      );
+    -- spreads.owner_id and the kept assets' owner_id become null with the profile below.
+  else
+    -- Published issues that will lose pages.
+    select coalesce(array_agg(distinct s.issue_id), '{}') into v_issues
+    from public.spreads s
+    where s.owner_id = v_user;
+
+    delete from public.spreads where owner_id = v_user;
+    delete from public.assets where owner_id = v_user;
+
+    -- Close the gaps (two steps, because positions are unique per issue).
+    update public.spreads set position = position + 100000
+    where issue_id = any (v_issues);
+    update public.spreads s
+    set position = r.new_position
+    from (
+      select id, row_number() over (partition by issue_id order by position) as new_position
+      from public.spreads
+      where issue_id = any (v_issues)
+    ) r
+    where s.id = r.id;
+
+    -- Rebuild the table of contents from the remaining pages.
+    update public.issues i
+    set table_of_contents = (
+      select coalesce(
+        jsonb_agg(
+          e || jsonb_build_object(
+            'position', s.position,
+            'firstPage', s.position * 2,
+            'lastPage', s.position * 2 + 1
+          )
+          order by s.position
+        ),
+        '[]'::jsonb
+      )
+      from jsonb_array_elements(coalesce(i.table_of_contents, '[]'::jsonb)) e
+      join public.spreads s on s.id::text = e ->> 'spreadId' and s.issue_id = i.id
+    )
+    where i.id = any (v_issues);
+  end if;
 
   delete from auth.users where id = v_user;
+  return v_kept_assets;
 end;
 $$;
 
@@ -164,7 +258,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.delete_my_account(), public.export_my_data()
+revoke execute on function public.delete_my_account(boolean), public.export_my_data()
   from public, anon;
-grant execute on function public.delete_my_account(), public.export_my_data()
+grant execute on function public.delete_my_account(boolean), public.export_my_data()
   to authenticated;

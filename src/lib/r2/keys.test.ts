@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fontKey, imageKey, userPrefix } from './keys'
+import { assetIdFromKey, fontKey, imageKey, userPrefix } from './keys'
 
 describe('R2 keys', () => {
   it('builds image keys under the user prefix', () => {
@@ -9,6 +9,12 @@ describe('R2 keys', () => {
 
   it('builds font keys', () => {
     expect(fontKey('u-1', 'f-2', 'woff2')).toBe('users/u-1/fonts/f-2.woff2')
+  })
+
+  it('finds the asset id in a key', () => {
+    expect(assetIdFromKey(imageKey('u-1', 'img-9', 'editor'))).toBe('img-9')
+    expect(assetIdFromKey(fontKey('u-1', 'f-2', 'ttf'))).toBe('f-2')
+    expect(assetIdFromKey('users/u-1/other.txt')).toBeUndefined()
   })
 
   it('builds the per-user prefix', () => {

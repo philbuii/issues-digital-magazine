@@ -29,9 +29,16 @@ export function confirmsDeletion(typed: string, email: string | undefined): bool
   return typed.trim().toLowerCase() === email.trim().toLowerCase()
 }
 
-/** Deletes the account, its data and its files (see src/routes/api/account.ts). */
-export async function deleteAccount(): Promise<void> {
-  const response = await fetch('/api/account', { method: 'DELETE' })
+/**
+ * Deletes the account, its data and its files (see src/routes/api/account.ts). With
+ * `keepPublished`, the user's pages in published issues stay, without their name.
+ */
+export async function deleteAccount({ keepPublished }: { keepPublished: boolean }): Promise<void> {
+  const response = await fetch('/api/account', {
+    method: 'DELETE',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ keepPublished }),
+  })
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null)
     const message =

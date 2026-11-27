@@ -35,6 +35,14 @@ export function fontKey(userId: string, assetId: string, ext: 'ttf' | 'otf' | 'w
   return `users/${userId}/fonts/${assetId}.${ext}`
 }
 
+/** The asset id an object key belongs to (images/<id>/... or fonts/<id>.<ext>), if any. */
+export function assetIdFromKey(key: string): string | undefined {
+  return /^users\/[A-Za-z0-9-]+\/(?:images\/([A-Za-z0-9-]+)\/|fonts\/([A-Za-z0-9-]+)\.)/
+    .exec(key)
+    ?.slice(1)
+    .find((id) => id !== undefined)
+}
+
 export const UPLOAD_LIMITS = {
   imageBytes: 20 * 1024 * 1024,
   fontBytes: 5 * 1024 * 1024,

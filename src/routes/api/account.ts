@@ -1,19 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getAssetsBucket } from '~/lib/r2/bucket'
 import { deletePrefix } from '~/lib/r2/delete-prefix'
-import { userPrefix } from '~/lib/r2/keys'
+import { assetIdFromKey, userPrefix } from '~/lib/r2/keys'
 import { getSupabaseServerClient } from '~/lib/supabase/server'
 
 /**
  * DELETE /api/account: deletes the signed-in user's account (GDPR Art. 17).
+ * Body (JSON, optional): `{ "keepPublished": true }` keeps the user's pages in published
+ * issues anonymously, with the images they use (see delete_my_account() in the migration).
  *
- * 1. Deletes the user's uploaded files in R2 (everything under `users/<id>/`).
- * 2. Calls `delete_my_account()` as the user; it hands over or deletes their magazines,
- *    deletes their spreads and finally the auth user (see the migration).
- * 3. Deletes the R2 folder once more, in case an upload finished in between.
+ * Default: deletes the user's R2 folder (`users/<id>/`), calls `delete_my_account()`, then
+ * deletes the folder once more in case an upload finished in between. Files go first: if
+ * the database step fails, the user can simply try again.
  *
- * Files go first: if the database step then fails, the user can simply try again. The
- * other way round, files could be left behind with no account to delete them from.
+ * keepPublished: the database decides which uploads stay, so it goes first; then every
+ * other file in the folder is deleted.
  */
 export const Route = createFileRoute('/api/account')({
   server: {
@@ -30,14 +31,27 @@ export const Route = createFileRoute('/api/account')({
         const user = auth.user
         if (!user) return Response.json({ error: 'Please log in.' }, { status: 401 })
 
+        const body: unknown = await request.json().catch(() => null)
+        const keepPublished =
+          typeof body === 'object' &&
+          body !== null &&
+          'keepPublished' in body &&
+          body.keepPublished === true
+
         const bucket = getAssetsBucket()
         const prefix = userPrefix(user.id)
-        await deletePrefix(bucket, prefix)
+        if (!keepPublished) await deletePrefix(bucket, prefix)
 
-        const { error } = await supabase.rpc('delete_my_account')
+        const { data: keptIds, error } = await supabase.rpc('delete_my_account', {
+          p_keep_published: keepPublished,
+        })
         if (error) return Response.json({ error: error.message }, { status: 500 })
 
-        await deletePrefix(bucket, prefix)
+        const kept = new Set(keptIds)
+        await deletePrefix(bucket, prefix, (key) => {
+          const assetId = assetIdFromKey(key)
+          return assetId !== undefined && kept.has(assetId)
+        })
         await supabase.auth.signOut()
         return new Response(null, { status: 204 })
       },
