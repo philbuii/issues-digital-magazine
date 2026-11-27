@@ -56,10 +56,16 @@ function LoginPage() {
         if (data.session) await navigate({ href: target })
         else setNotice('Almost done: open the link we just emailed you to confirm your account.')
       } else {
+        // Email links are for existing accounts only. New people sign up, which asks for their name.
         const { error } = await supabase.auth.signInWithOtp({
           email,
-          options: { emailRedirectTo: callbackUrl() },
+          options: { emailRedirectTo: callbackUrl(), shouldCreateUser: false },
         })
+        if (error?.code === 'otp_disabled') {
+          setMode('sign-up')
+          setNotice('There is no account for this email yet. Sign up to create one.')
+          return
+        }
         if (error) throw error
         setNotice('Check your email for a sign-in link.')
       }
