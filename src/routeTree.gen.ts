@@ -10,33 +10,168 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ApiAssetsRouteImport } from './routes/api/assets'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
+import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
+import { Route as AppJoinCodeRouteImport } from './routes/_app/join/$code'
+import { Route as AppMagazinesIndexRouteImport } from './routes/_app/magazines/index'
+import { Route as AppMagazinesMagazineIdRouteImport } from './routes/_app/magazines/$magazineId'
+import { Route as AppReadIssueIdRouteImport } from './routes/_app/read/$issueId'
+import { Route as ApiAssetsAssetIdVariantRouteImport } from './routes/api/assets/$assetId.$variant'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAssetsRoute = ApiAssetsRouteImport.update({
+  id: '/api/assets',
+  path: '/api/assets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCoverIssueIdRoute = AppCoverIssueIdRouteImport.update({
+  id: '/cover/$issueId',
+  path: '/cover/$issueId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEditorSpreadIdRoute = AppEditorSpreadIdRouteImport.update({
+  id: '/editor/$spreadId',
+  path: '/editor/$spreadId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJoinCodeRoute = AppJoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMagazinesIndexRoute = AppMagazinesIndexRouteImport.update({
+  id: '/magazines/',
+  path: '/magazines/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMagazinesMagazineIdRoute = AppMagazinesMagazineIdRouteImport.update({
+  id: '/magazines/$magazineId',
+  path: '/magazines/$magazineId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReadIssueIdRoute = AppReadIssueIdRouteImport.update({
+  id: '/read/$issueId',
+  path: '/read/$issueId',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiAssetsAssetIdVariantRoute = ApiAssetsAssetIdVariantRouteImport.update({
+  id: '/$assetId/$variant',
+  path: '/$assetId/$variant',
+  getParentRoute: () => ApiAssetsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/api/assets': typeof ApiAssetsRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/editor/$spreadId': typeof AppEditorSpreadIdRoute
+  '/join/$code': typeof AppJoinCodeRoute
+  '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
+  '/read/$issueId': typeof AppReadIssueIdRoute
+  '/magazines/': typeof AppMagazinesIndexRoute
+  '/api/assets/$assetId/$variant': typeof ApiAssetsAssetIdVariantRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/api/assets': typeof ApiAssetsRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/editor/$spreadId': typeof AppEditorSpreadIdRoute
+  '/join/$code': typeof AppJoinCodeRoute
+  '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
+  '/read/$issueId': typeof AppReadIssueIdRoute
+  '/magazines': typeof AppMagazinesIndexRoute
+  '/api/assets/$assetId/$variant': typeof ApiAssetsAssetIdVariantRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
+  '/api/assets': typeof ApiAssetsRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
+  '/_app/join/$code': typeof AppJoinCodeRoute
+  '/_app/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
+  '/_app/read/$issueId': typeof AppReadIssueIdRoute
+  '/_app/magazines/': typeof AppMagazinesIndexRoute
+  '/api/assets/$assetId/$variant': typeof ApiAssetsAssetIdVariantRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/api/assets'
+    | '/auth/callback'
+    | '/cover/$issueId'
+    | '/editor/$spreadId'
+    | '/join/$code'
+    | '/magazines/$magazineId'
+    | '/read/$issueId'
+    | '/magazines/'
+    | '/api/assets/$assetId/$variant'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/api/assets'
+    | '/auth/callback'
+    | '/cover/$issueId'
+    | '/editor/$spreadId'
+    | '/join/$code'
+    | '/magazines/$magazineId'
+    | '/read/$issueId'
+    | '/magazines'
+    | '/api/assets/$assetId/$variant'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/api/assets'
+    | '/auth/callback'
+    | '/_app/cover/$issueId'
+    | '/_app/editor/$spreadId'
+    | '/_app/join/$code'
+    | '/_app/magazines/$magazineId'
+    | '/_app/read/$issueId'
+    | '/_app/magazines/'
+    | '/api/assets/$assetId/$variant'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +183,124 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/assets': {
+      id: '/api/assets'
+      path: '/api/assets'
+      fullPath: '/api/assets'
+      preLoaderRoute: typeof ApiAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/cover/$issueId': {
+      id: '/_app/cover/$issueId'
+      path: '/cover/$issueId'
+      fullPath: '/cover/$issueId'
+      preLoaderRoute: typeof AppCoverIssueIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/editor/$spreadId': {
+      id: '/_app/editor/$spreadId'
+      path: '/editor/$spreadId'
+      fullPath: '/editor/$spreadId'
+      preLoaderRoute: typeof AppEditorSpreadIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/join/$code': {
+      id: '/_app/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof AppJoinCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/magazines/': {
+      id: '/_app/magazines/'
+      path: '/magazines'
+      fullPath: '/magazines/'
+      preLoaderRoute: typeof AppMagazinesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/magazines/$magazineId': {
+      id: '/_app/magazines/$magazineId'
+      path: '/magazines/$magazineId'
+      fullPath: '/magazines/$magazineId'
+      preLoaderRoute: typeof AppMagazinesMagazineIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/read/$issueId': {
+      id: '/_app/read/$issueId'
+      path: '/read/$issueId'
+      fullPath: '/read/$issueId'
+      preLoaderRoute: typeof AppReadIssueIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/assets/$assetId/$variant': {
+      id: '/api/assets/$assetId/$variant'
+      path: '/$assetId/$variant'
+      fullPath: '/api/assets/$assetId/$variant'
+      preLoaderRoute: typeof ApiAssetsAssetIdVariantRouteImport
+      parentRoute: typeof ApiAssetsRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppCoverIssueIdRoute: typeof AppCoverIssueIdRoute
+  AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
+  AppJoinCodeRoute: typeof AppJoinCodeRoute
+  AppMagazinesMagazineIdRoute: typeof AppMagazinesMagazineIdRoute
+  AppReadIssueIdRoute: typeof AppReadIssueIdRoute
+  AppMagazinesIndexRoute: typeof AppMagazinesIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppCoverIssueIdRoute: AppCoverIssueIdRoute,
+  AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
+  AppJoinCodeRoute: AppJoinCodeRoute,
+  AppMagazinesMagazineIdRoute: AppMagazinesMagazineIdRoute,
+  AppReadIssueIdRoute: AppReadIssueIdRoute,
+  AppMagazinesIndexRoute: AppMagazinesIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface ApiAssetsRouteChildren {
+  ApiAssetsAssetIdVariantRoute: typeof ApiAssetsAssetIdVariantRoute
+}
+
+const ApiAssetsRouteChildren: ApiAssetsRouteChildren = {
+  ApiAssetsAssetIdVariantRoute: ApiAssetsAssetIdVariantRoute,
+}
+
+const ApiAssetsRouteWithChildren = ApiAssetsRoute._addFileChildren(
+  ApiAssetsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ApiAssetsRoute: ApiAssetsRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

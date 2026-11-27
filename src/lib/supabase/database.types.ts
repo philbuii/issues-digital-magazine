@@ -1,0 +1,276 @@
+/**
+ * Database types for the Supabase client, matching supabase/migrations.
+ * Written by hand in the `supabase gen types typescript` format; regenerate with
+ *   npx supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts
+ * after a migration (then run `npm run format`).
+ */
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '13.0.5'
+  }
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string
+          username: string | null
+          display_name: string
+          avatar_url: string | null
+          created_at: string
+        }
+        Insert: {
+          id: string
+          username?: string | null
+          display_name: string
+          avatar_url?: string | null
+          created_at?: string
+        }
+        Update: {
+          username?: string | null
+          display_name?: string
+          avatar_url?: string | null
+        }
+        Relationships: []
+      }
+      magazines: {
+        Row: {
+          id: string
+          title: string
+          type: Database['public']['Enums']['magazine_type']
+          owner_id: string
+          visibility: Database['public']['Enums']['magazine_visibility']
+          invite_code: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          type?: Database['public']['Enums']['magazine_type']
+          owner_id: string
+          visibility?: Database['public']['Enums']['magazine_visibility']
+          invite_code?: string | null
+          created_at?: string
+        }
+        Update: {
+          title?: string
+          visibility?: Database['public']['Enums']['magazine_visibility']
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'magazines_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      magazine_members: {
+        Row: {
+          magazine_id: string
+          user_id: string
+          joined_at: string
+        }
+        Insert: {
+          magazine_id: string
+          user_id: string
+          joined_at?: string
+        }
+        Update: {
+          joined_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'magazine_members_magazine_id_fkey'
+            columns: ['magazine_id']
+            isOneToOne: false
+            referencedRelation: 'magazines'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'magazine_members_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      issues: {
+        Row: {
+          id: string
+          magazine_id: string
+          number: number
+          title: string
+          status: Database['public']['Enums']['issue_status']
+          edit_deadline: string
+          published_at: string | null
+          table_of_contents: Json | null
+          cover_design: Json | null
+          cover_asset_ids: string[]
+          cover_locked_by: string | null
+          cover_locked_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          magazine_id: string
+          number: number
+          title?: string
+          status?: Database['public']['Enums']['issue_status']
+          edit_deadline?: string
+        }
+        Update: {
+          title?: string
+          edit_deadline?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'issues_magazine_id_fkey'
+            columns: ['magazine_id']
+            isOneToOne: false
+            referencedRelation: 'magazines'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      spreads: {
+        Row: {
+          id: string
+          issue_id: string
+          owner_id: string
+          created_at: string
+          position: number | null
+          cover_thumbnail_asset_id: string | null
+        }
+        Insert: {
+          issue_id: string
+          owner_id: string
+        }
+        Update: Record<string, never>
+        Relationships: [
+          {
+            foreignKeyName: 'spreads_issue_id_fkey'
+            columns: ['issue_id']
+            isOneToOne: false
+            referencedRelation: 'issues'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'spreads_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      spread_versions: {
+        Row: {
+          id: string
+          spread_id: string
+          design: Json
+          asset_ids: string[]
+          created_at: string
+        }
+        Insert: {
+          spread_id: string
+          design: Json
+        }
+        Update: Record<string, never>
+        Relationships: [
+          {
+            foreignKeyName: 'spread_versions_spread_id_fkey'
+            columns: ['spread_id']
+            isOneToOne: false
+            referencedRelation: 'spreads'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          id: string
+          owner_id: string
+          type: Database['public']['Enums']['asset_type']
+          ext: string
+          mime_type: string
+          size_bytes: number
+          width: number | null
+          height: number | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          type: Database['public']['Enums']['asset_type']
+          ext: string
+          mime_type: string
+          size_bytes: number
+          width?: number | null
+          height?: number | null
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+    }
+    Views: Record<string, never>
+    Functions: {
+      create_magazine: {
+        Args: { p_title: string; p_type: Database['public']['Enums']['magazine_type'] }
+        Returns: string
+      }
+      magazine_by_invite: {
+        Args: { p_code: string }
+        Returns: { id: string; title: string; is_member: boolean }[]
+      }
+      join_magazine: { Args: { p_code: string }; Returns: string }
+      rotate_invite_code: { Args: { p_magazine_id: string }; Returns: string }
+      leave_magazine: { Args: { p_magazine_id: string }; Returns: undefined }
+      create_issue: { Args: { p_magazine_id: string }; Returns: string }
+      issue_progress: {
+        Args: { p_issue_id: string }
+        Returns: { spread_count: number; contributor_count: number }[]
+      }
+      publish_candidates: {
+        Args: { p_issue_id: string }
+        Returns: {
+          id: string
+          owner_id: string
+          owner_name: string
+          created_at: string
+          is_empty: boolean
+        }[]
+      }
+      publish_issue: {
+        Args: { p_issue_id: string; p_spread_ids: string[]; p_table_of_contents: Json }
+        Returns: string
+      }
+      acquire_cover_lock: {
+        Args: { p_issue_id: string }
+        Returns: {
+          locked_by: string | null
+          locked_by_name: string | null
+          locked_at: string | null
+        }[]
+      }
+      release_cover_lock: { Args: { p_issue_id: string }; Returns: undefined }
+      save_cover: { Args: { p_issue_id: string; p_design: Json }; Returns: undefined }
+      my_storage_bytes: { Args: Record<PropertyKey, never>; Returns: number }
+    }
+    Enums: {
+      magazine_type: 'group' | 'solo'
+      magazine_visibility: 'private' | 'public'
+      issue_status: 'draft' | 'published'
+      asset_type: 'image' | 'font'
+    }
+    CompositeTypes: Record<string, never>
+  }
+}
+
+type PublicSchema = Database['public']
+
+export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row']
+export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T]
