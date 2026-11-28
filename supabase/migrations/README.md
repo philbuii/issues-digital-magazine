@@ -56,10 +56,26 @@ Members must never be able to read another member's spreads before the issue is 
   - It returns the ids of the kept uploads. `DELETE /api/account`
     (`src/routes/api/account.ts`) deletes every other file in the user's R2 folder.
 
+## Issue discussion (20261128130000_issue_discussion.sql)
+
+- `issue_comments`: one discussion per issue, readable and writable only by members of the
+  magazine (`can_discuss_issue()`), before and after publishing. Public magazines do not make
+  comments public. Replies nest through `parent_id` (same issue, live parent, checked by a
+  trigger). Authors edit only `body`; `edited_at` is set by a trigger.
+- `delete_issue_comment()`: the author or the magazine owner deletes a comment. The row
+  stays without text (`deleted_at`) so its replies keep their place; its reactions go.
+- `issue_comment_reactions`: a fixed set of emoji, one of each per member and comment.
+- `issue_comment_reads` + `mark_issue_discussion_read()` + `unread_comment_counts()`: the
+  unread badge (comments by others since you last opened the discussion or joined).
+- `delete_my_account()` removes the user's comments (placeholders where others replied), or
+  keeps them without a name with `p_keep_published = true`. `export_my_data()` lists comments
+  and reactions.
+
 ## Tests
 
 `supabase/tests/rls.test.sql` acts as different users and checks the rules above.
 `supabase/tests/auto-publish.test.sql` checks publishing at the deadline and the library.
 `supabase/tests/account.test.sql` checks the data export and account deletion.
+`supabase/tests/discussion.test.sql` checks comments, replies, reactions and unread counts.
 `supabase/tests/run.sh` applies all migrations to a fresh database (with a small stand-in for
 Supabase's `auth` schema, `supabase-stub.sql`) and runs the tests. CI runs it on every PR.
