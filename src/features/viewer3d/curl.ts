@@ -1,3 +1,5 @@
+import { gutterDip } from './book-geometry'
+
 /**
  * Simple page curl for phase 1: a leaf turns around the spine (x = 0) by `angle`
  * (0 = lying on the right, π = turned to the left). While turning, the paper bends so
@@ -24,17 +26,39 @@ export function curlPoint(
   }
 }
 
-/** Writes curled positions into a plane geometry's position array (x in [0, width]). */
-export function curlPositions(
+export interface LeafShape {
+  width: number
+  height: number
+  /** Turn angle: 0 = lying on the right, π = lying on the left. */
+  angle: number
+  /** How much the paper bends while turning (0 = stiff board). */
+  curl: number
+  /**
+   * Extra bend toward the top edge, so the page lifts at a slight diagonal like a page
+   * pulled by its corner. 0 = the same bend over the whole height.
+   */
+  tilt: number
+  /** Height of the leaf above the table, and how open the magazine is (0–1), for the gutter dip. */
+  restHeight: number
+  openness: number
+}
+
+/**
+ * Writes the shape of a leaf into a plane geometry's position array. `baseX` is each
+ * vertex's distance from the spine (0 to width) and `baseY` its height (−h/2 to h/2).
+ */
+export function shapeLeaf(
   positions: Float32Array,
   baseX: Float32Array,
-  width: number,
-  angle: number,
-  curl: number,
+  baseY: Float32Array,
+  shape: LeafShape,
 ): void {
   for (let i = 0; i < baseX.length; i++) {
-    const { x, z } = curlPoint(baseX[i] ?? 0, width, angle, curl)
+    const s = baseX[i] ?? 0
+    const y = baseY[i] ?? 0
+    const rowCurl = shape.curl * (1 + shape.tilt * (y / shape.height + 0.5))
+    const { x, z } = curlPoint(s, shape.width, shape.angle, rowCurl)
     positions[i * 3] = x
-    positions[i * 3 + 2] = z
+    positions[i * 3 + 2] = z + gutterDip(s, shape.restHeight, shape.openness)
   }
 }

@@ -1,10 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { Volume2, VolumeX } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { issueQuery, publishedSpreadsQuery } from '~/features/magazines/api'
 import { parseTableOfContents } from '~/features/magazines/table-of-contents'
 import { buildLeaves, flippedForSpread, spreadForFlipped } from '~/features/viewer3d/book-layout'
+import {
+  CLOSED_VIEW,
+  isAtEnd,
+  stepView,
+  viewLabel,
+  type BookView,
+} from '~/features/viewer3d/book-view'
+import { setSoundEnabled, useSoundEnabled } from '~/features/viewer3d/paper-sound'
+import { useSinglePage } from '~/features/viewer3d/use-single-page'
 import { parseDesign } from '~/lib/design'
 
 const Magazine3D = lazy(() => import('~/features/viewer3d/magazine-3d'))
@@ -19,7 +29,9 @@ function ReaderPage() {
   const issue = useQuery(issueQuery(issueId))
   const published = issue.data?.status === 'published'
   const spreads = useQuery({ ...publishedSpreadsQuery(issueId), enabled: published })
-  const [flipped, setFlipped] = useState(0)
+  const [view, setView] = useState<BookView>(CLOSED_VIEW)
+  const singlePage = useSinglePage()
+  const sound = useSoundEnabled()
 
   const leaves = useMemo(() => {
     if (!issue.data || !spreads.data) return []
@@ -32,12 +44,17 @@ function ReaderPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight') setFlipped((f) => Math.min(leaves.length, f + 1))
-      if (event.key === 'ArrowLeft') setFlipped((f) => Math.max(0, f - 1))
+      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+      if (direction === 0) return
+      setView((current) => stepView(current, direction, singlePage, leaves.length))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [leaves.length])
+  }, [leaves.length, singlePage])
+
+  function toggleSound() {
+    setSoundEnabled(!sound)
+  }
 
   if (issue.isPending) return <p className="text-muted-foreground p-6 text-sm">Loading…</p>
   if (issue.error) return <p className="text-destructive p-6 text-sm">{issue.error.message}</p>
@@ -61,17 +78,14 @@ function ReaderPage() {
   }
 
   const toc = parseTableOfContents(issue.data.table_of_contents)
-  const openSpread = spreadForFlipped(flipped, leaves.length)
-  const status =
-    flipped === 0
-      ? 'Cover'
-      : flipped >= leaves.length
-        ? 'Back cover'
-        : `Pages ${(openSpread ?? 0) * 2 + 2}–${(openSpread ?? 0) * 2 + 3}`
+  const openSpread = spreadForFlipped(view.flipped, leaves.length)
+  const status = viewLabel(view, singlePage, leaves.length)
+  const goTo = (position: number) =>
+    setView({ flipped: flippedForSpread(position - 1), side: 'left' })
 
   return (
     <div className="flex h-[calc(100vh-3rem)] min-h-0">
-      <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r p-4">
+      <aside className="hidden w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r p-4 md:flex">
         {magazine && (
           <Link
             to="/magazines/$magazineId"
@@ -92,7 +106,7 @@ function ReaderPage() {
             <button
               key={entry.spreadId}
               type="button"
-              onClick={() => setFlipped(flippedForSpread(entry.position - 1))}
+              onClick={() => goTo(entry.position)}
               className="hover:bg-accent aria-[current=true]:bg-secondary flex justify-between rounded-sm px-2 py-1 text-left"
               aria-current={openSpread === entry.position - 1}
             >
@@ -109,32 +123,68 @@ function ReaderPage() {
           ))}
         </nav>
       </aside>
-      <main className="bg-muted flex min-w-0 flex-1 flex-col">
+      {/* Floating in space: a soft glow behind the magazine, in the app's colors. */}
+      <main className="from-background to-muted flex min-w-0 flex-1 flex-col bg-radial-[at_50%_45%]">
         <div className="min-h-0 flex-1">
           {spreads.error && <p className="text-destructive p-6 text-sm">{spreads.error.message}</p>}
           {leaves.length > 0 && (
             <Suspense fallback={null}>
-              <Magazine3D leaves={leaves} flipped={flipped} onFlip={setFlipped} quality="full" />
+              <Magazine3D
+                leaves={leaves}
+                view={view}
+                onViewChange={setView}
+                singlePage={singlePage}
+                quality="full"
+                sound={sound}
+              />
             </Suspense>
           )}
         </div>
-        <div className="bg-background flex items-center justify-center gap-4 border-t p-2 text-sm">
+        <div className="bg-background flex items-center justify-center gap-2 border-t p-2 text-sm md:gap-4">
+          {toc.length > 0 && (
+            <select
+              aria-label="Contents"
+              className="bg-background w-24 rounded-md border px-2 py-1 text-sm md:hidden"
+              value={openSpread === null ? '' : String(openSpread + 1)}
+              onChange={(event) => {
+                const position = Number(event.target.value)
+                if (position > 0) goTo(position)
+              }}
+            >
+              <option value="">Contents</option>
+              {toc.map((entry) => (
+                <option key={entry.spreadId} value={entry.position}>
+                  {entry.firstPage}–{entry.lastPage} {entry.title || entry.ownerName}
+                </option>
+              ))}
+            </select>
+          )}
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setFlipped((f) => Math.max(0, f - 1))}
-            disabled={flipped === 0}
+            onClick={() => setView((v) => stepView(v, -1, singlePage, leaves.length))}
+            disabled={isAtEnd(view, -1, singlePage, leaves.length)}
           >
-            ← Previous
+            ← <span className="hidden sm:inline">Previous</span>
           </Button>
-          <span className="text-muted-foreground w-28 text-center">{status}</span>
+          <span className="text-muted-foreground w-24 text-center">{status}</span>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setFlipped((f) => Math.min(leaves.length, f + 1))}
-            disabled={flipped >= leaves.length}
+            onClick={() => setView((v) => stepView(v, 1, singlePage, leaves.length))}
+            disabled={isAtEnd(view, 1, singlePage, leaves.length)}
           >
-            Next →
+            <span className="hidden sm:inline">Next</span> →
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label={sound ? 'Turn page sound off' : 'Turn page sound on'}
+            title={sound ? 'Page sound on' : 'Page sound off'}
+          >
+            {sound ? <Volume2 /> : <VolumeX />}
           </Button>
         </div>
       </main>
