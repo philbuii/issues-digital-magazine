@@ -3,16 +3,20 @@ import type { BookSpread } from './book-layout'
 
 /**
  * A small sample issue for trying out the reader's look without showing anyone's real
- * pages: a cover, a picture next to an article, a text spread and a double-page picture.
- * Pictures are drawn from plain shapes, so nothing is downloaded.
+ * pages: a cover and four double pages, designed by Philip in the editor. The pictures
+ * ship with the app (`public/example/`), so they load for everyone without a login and
+ * without any third-party request.
  */
 
 // Design units: a spread is 1680 × 1188, each page 840 wide.
-const W = 1680
-const H = 1188
 const PAGE = 840
 
-const at = (object: DesignObject): DesignObject => ({ originX: 'left', originY: 'top', ...object })
+const at = (object: DesignObject): DesignObject => ({
+  originX: 'left',
+  originY: 'top',
+  angle: 0,
+  ...object,
+})
 
 const rect = (left: number, top: number, width: number, height: number, fill: string) =>
   at({ type: 'Rect', left, top, width, height, fill })
@@ -20,8 +24,27 @@ const rect = (left: number, top: number, width: number, height: number, fill: st
 const circle = (left: number, top: number, radius: number, fill: string) =>
   at({ type: 'Circle', left, top, radius, fill })
 
-const triangle = (left: number, top: number, width: number, height: number, fill: string) =>
-  at({ type: 'Triangle', left, top, width, height, fill })
+/**
+ * A picture `width` design units wide, from a file in `public/example/` that is
+ * `pixels` = [width, height] large.
+ */
+const picture = (
+  file: string,
+  left: number,
+  top: number,
+  width: number,
+  pixels: [number, number],
+) =>
+  at({
+    type: 'Image',
+    src: `/example/${file}`,
+    left,
+    top,
+    width: pixels[0],
+    height: pixels[1],
+    scaleX: width / pixels[0],
+    scaleY: width / pixels[0],
+  })
 
 const text = (
   left: number,
@@ -29,7 +52,7 @@ const text = (
   width: number,
   content: string,
   size: number,
-  options: { fill?: string; font?: string; weight?: string; lineHeight?: number } = {},
+  options: { fill?: string; font?: string; align?: string; angle?: number } = {},
 ) =>
   at({
     type: 'Textbox',
@@ -38,39 +61,24 @@ const text = (
     width,
     text: content,
     fontSize: size,
-    fill: options.fill ?? '#1f1f1f',
-    fontFamily: options.font ?? 'Georgia',
-    fontWeight: options.weight ?? 'normal',
-    lineHeight: options.lineHeight ?? 1.35,
+    fill: options.fill ?? '#111111',
+    fontFamily: options.font ?? 'Inter',
+    textAlign: options.align ?? 'left',
+    angle: options.angle ?? 0,
+    lineHeight: 1.2,
   })
 
-const LOREM =
-  'Every month a few friends fill a magazine together. Each of them designs their own ' +
-  'pages, nobody sees the others until the issue comes out, and then everyone reads it ' +
-  'at once. This page is only an example, so you can see how paper, light and page ' +
-  'turns look before you choose them for your own magazine.'
-
-/** A landscape picture made of shapes, filling the given box. */
-function landscape(left: number, top: number, width: number, height: number): DesignObject[] {
-  return [
-    rect(left, top, width, height, '#9cc3d5'),
-    circle(left + width * 0.68, top + height * 0.16, height * 0.09, '#f6d58e'),
-    triangle(left, top + height * 0.38, width * 0.7, height * 0.62, '#5f7f6b'),
-    triangle(left + width * 0.3, top + height * 0.3, width * 0.7, height * 0.7, '#46624f'),
-    rect(left, top + height * 0.82, width, height * 0.18, '#2f4538'),
-  ]
-}
+const ORANGE = '#ff7b00'
 
 const cover: Design = {
-  background: '#efe9de',
+  background: '#000000',
   objects: [
-    // Back cover (left page): calm, with the title small.
-    rect(0, 0, PAGE, H, '#2c3e50'),
-    text(80, H - 200, PAGE - 160, 'Example issue · Issues', 34, { fill: '#e8e2d6', font: 'Inter' }),
-    // Front cover (right page).
-    ...landscape(PAGE, 0, PAGE, H),
-    text(PAGE + 70, 70, PAGE - 140, 'ISSUES', 190, { fill: '#ffffff', weight: 'bold' }),
-    text(PAGE + 76, 300, PAGE - 140, 'The example issue', 52, { fill: '#ffffff', font: 'Inter' }),
+    // Front cover (right page): a photo with the title running up the spine.
+    picture('houses.jpg', PAGE, -71, 845, [1000, 1508]),
+    text(842, 508, 564, '!ssues', 154, { fill: ORANGE, font: 'Poppins', angle: 270 }),
+    text(844, 1175, 77, 'no. 1', 29, { fill: ORANGE, angle: 270 }),
+    // Back cover (left page): a smaller photo on black.
+    picture('neon.jpg', 194, 253, 466, [1000, 1508]),
   ],
 }
 
@@ -78,36 +86,40 @@ const spreads: Design[] = [
   {
     background: '#ffffff',
     objects: [
-      ...landscape(0, 0, PAGE, H),
-      text(PAGE + 90, 120, PAGE - 180, 'A walk in the hills', 88, { weight: 'bold' }),
-      text(PAGE + 90, 360, PAGE - 180, LOREM, 30),
-      text(PAGE + 90, 700, PAGE - 180, LOREM, 30),
+      text(
+        34,
+        20,
+        504,
+        'Once a month a few friends make a magazine together. Everyone designs their own ' +
+          'double pages, alone and in secret. Nobody sees what the others are making.',
+        48,
+      ),
+      rect(PAGE, -6, 964, 1195, '#000000'),
+      text(
+        1157,
+        204,
+        504,
+        'Then the deadline passes, the pages are shuffled, and the issue comes out. ' +
+          'Everyone opens it at the same time and turns the pages for the first time.',
+        48,
+        { fill: '#ffffff', align: 'right' },
+      ),
     ],
   },
   {
-    background: '#fbf8f2',
+    background: '#ff0000',
     objects: [
-      text(90, 110, PAGE - 180, 'Notes from the month', 64, { weight: 'bold' }),
-      text(90, 300, (PAGE - 220) / 2, `${LOREM} ${LOREM}`, 24),
-      text(130 + (PAGE - 220) / 2, 300, (PAGE - 220) / 2, `${LOREM} ${LOREM}`, 24),
-      rect(PAGE + 90, 110, PAGE - 180, 6, '#c0392b'),
-      text(PAGE + 90, 160, PAGE - 180, '“Nobody sees the pages until the issue comes out.”', 64, {
-        fill: '#c0392b',
-        lineHeight: 1.2,
-      }),
-      text(PAGE + 90, 560, PAGE - 180, LOREM, 26),
-      circle(PAGE + 520, 860, 110, '#e8c26a'),
+      text(43, 29, 504, 'Worn in, not worn out.', 48),
+      picture('shoes.jpg', 878, 404, 504, [684, 706]),
     ],
   },
   {
-    background: '#ffffff',
-    objects: [
-      ...landscape(0, 0, W, H),
-      text(PAGE + 120, H - 190, PAGE - 240, 'Double page picture', 44, {
-        fill: '#ffffff',
-        font: 'Inter',
-      }),
-    ],
+    background: '#0011ff',
+    objects: [rect(120, 126, 297, 297, '#eeff00'), circle(1197, 730, 185, '#11ff00')],
+  },
+  {
+    background: '#3b3b3b',
+    objects: [picture('drawing.png', 341, 290, 986, [1200, 816])],
   },
 ]
 
