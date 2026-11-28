@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
 import { createIssue, issuesQuery, magazineKeys, magazineQuery } from '~/features/magazines/api'
 import { CurrentIssue } from '~/features/magazines/components/current-issue'
@@ -48,13 +48,18 @@ function MagazinePage() {
       {draft ? (
         <CurrentIssue magazine={magazine.data} issue={draft} userId={user.id} />
       ) : (
-        isOwner && (
-          <div>
+        <div className="flex flex-wrap gap-2">
+          {isOwner && (
             <Button onClick={() => open.mutate()} disabled={open.isPending}>
               Open a new issue
             </Button>
-          </div>
-        )
+          )}
+          <Button asChild variant="outline">
+            <Link to="/look/$magazineId" params={{ magazineId }}>
+              Reader look
+            </Link>
+          </Button>
+        </div>
       )}
 
       <PublishedIssues issues={published} />

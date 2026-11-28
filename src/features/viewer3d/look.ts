@@ -17,7 +17,7 @@ export const LOOK_SETTINGS = {
   roughness: { label: 'Paper roughness', min: 0.1, max: 1, step: 0.01, default: 0.5 },
   showThrough: { label: 'Show-through', min: 0, max: 0.3, step: 0.01, default: 0.04 },
   bulge: { label: 'Bulge at the spine', min: 0, max: 2, step: 0.05, default: 1 },
-  wrinkles: { label: 'Paper waves', min: 0, max: 2, step: 0.05, default: 1 },
+  wrinkles: { label: 'Paper waves', min: 0, max: 1.5, step: 0.05, default: 1 },
   // Page turns
   curl: { label: 'Page bend', min: 0, max: 2, step: 0.05, default: 1 },
   tilt: { label: 'Tilt toward the hand', min: 0, max: 60, step: 1, default: 45 },
@@ -63,4 +63,66 @@ export function parseLook(input: unknown): MagazineLook {
     look[key] = Math.min(max, Math.max(min, value))
   }
   return look
+}
+
+export interface LookPreset {
+  name: string
+  look: MagazineLook
+}
+
+/** Ready-made looks; the sliders fine-tune from there. */
+export const LOOK_PRESETS: readonly LookPreset[] = [
+  { name: 'Standard', look: DEFAULT_LOOK },
+  {
+    name: 'Glossy',
+    look: {
+      ...DEFAULT_LOOK,
+      inkGloss: 0.8,
+      roughness: 0.25,
+      grain: 0.05,
+      showThrough: 0.02,
+      sun: 2.1,
+    },
+  },
+  {
+    name: 'Matt',
+    look: { ...DEFAULT_LOOK, inkGloss: 0.1, roughness: 0.85, grain: 0.2 },
+  },
+  {
+    name: 'Newspaper',
+    look: {
+      ...DEFAULT_LOOK,
+      inkGloss: 0.05,
+      roughness: 0.95,
+      grain: 0.35,
+      showThrough: 0.18,
+      wrinkles: 1.4,
+      bulge: 1.3,
+      curl: 1.4,
+    },
+  },
+  {
+    name: 'Zine',
+    look: {
+      ...DEFAULT_LOOK,
+      inkGloss: 0.15,
+      roughness: 0.8,
+      grain: 0.28,
+      showThrough: 0.1,
+      wrinkles: 1.3,
+      curl: 1.2,
+      sky: 1.5,
+    },
+  },
+]
+
+/** Groups of settings, in the order the sliders are shown. */
+export const LOOK_GROUPS: readonly { title: string; keys: readonly LookKey[] }[] = [
+  { title: 'Paper', keys: ['grain', 'inkGloss', 'roughness', 'showThrough', 'bulge', 'wrinkles'] },
+  { title: 'Page turns', keys: ['curl', 'tilt', 'speed'] },
+  { title: 'Light', keys: ['sun', 'sky', 'shadow'] },
+]
+
+export function sameLook(a: MagazineLook, b: MagazineLook): boolean {
+  return Object.keys(LOOK_SETTINGS).every((key) => !isLookKey(key) || a[key] === b[key])
 }

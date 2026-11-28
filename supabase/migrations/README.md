@@ -56,6 +56,13 @@ Members must never be able to read another member's spreads before the issue is 
   - It returns the ids of the kept uploads. `DELETE /api/account`
     (`src/routes/api/account.ts`) deletes every other file in the user's R2 folder.
 
+## Reader look (20261128110000_magazine_look.sql)
+
+- `magazines.reader_look` holds the 3D reader's paper, page-turn and light settings as a
+  JSON object, shared by everyone who reads the magazine. Any member changes it with
+  `set_magazine_look()`; there is no direct write grant on the column. The app clamps every
+  value to its range when it reads the object (`src/features/viewer3d/look.ts`).
+
 ## Tests
 
 `supabase/tests/rls.test.sql` acts as different users and checks the rules above.

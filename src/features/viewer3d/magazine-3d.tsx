@@ -15,7 +15,13 @@ import type { Leaf } from './book-layout'
 import { stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
-import { edgeColor, MAGAZINE_STYLE, readCssColor, SUN_DIRECTION } from './magazine-style'
+import {
+  edgeColor,
+  MAGAZINE_STYLE,
+  OPEN_DELAY_MS,
+  readCssColor,
+  SUN_DIRECTION,
+} from './magazine-style'
 import { DEFAULT_LOOK, type MagazineLook } from './look'
 import { PaperMagazine, type PaperDetail } from './paper-magazine'
 import { playPageTurn } from './paper-sound'
@@ -114,9 +120,16 @@ export default function Magazine3D({
   // Paper sound whenever pages turn, however they were turned.
   const lastFlipped = useRef(view.flipped)
   useEffect(() => {
-    const turned = Math.abs(view.flipped - lastFlipped.current)
+    const from = lastFlipped.current
+    const turned = Math.abs(view.flipped - from)
     lastFlipped.current = view.flipped
-    if (sound && turned > 0) playPageTurn(Math.min(1, 0.65 + turned * 0.15))
+    if (!sound || turned === 0) return
+    const { count: leafCount, singlePage: single } = latest.current
+    const isClosed = (flipped: number) => flipped <= 0 || flipped >= leafCount
+    const cover = isClosed(from) || isClosed(view.flipped)
+    // When it opens, the cover waits for the magazine to glide to the middle.
+    const delay = !single && isClosed(from) && !isClosed(view.flipped) ? OPEN_DELAY_MS / 1000 : 0
+    playPageTurn(cover ? 'cover' : 'page', 0.65 + turned * 0.15, delay)
   }, [view.flipped, sound])
 
   useEffect(
@@ -309,8 +322,10 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
     invalidate()
   })
   useEffect(() => invalidate(), [angle])
+  // Set once: afterwards only the frame loop turns it, so a new angle eases over.
+  const [initialAngle] = useState(angle)
   return (
-    <group ref={group} rotation={[-angle, 0, 0]}>
+    <group ref={group} rotation-x={-initialAngle}>
       {children}
     </group>
   )
@@ -320,11 +335,11 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
 function Table({ color, shadow }: { color: string; shadow: number }) {
   return (
     <>
-      <mesh position={[0, 0, -0.005]}>
+      <mesh position={[0, 0, -0.031]}>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
       </mesh>
-      <mesh position={[0, 0, -0.004]} receiveShadow>
+      <mesh position={[0, 0, -0.03]} receiveShadow>
         <planeGeometry args={[40, 40]} />
         <shadowMaterial opacity={shadow} />
       </mesh>
@@ -333,22 +348,38 @@ function Table({ color, shadow }: { color: string; shadow: number }) {
 }
 
 /** Slides its children along x to `x`, smoothly. */
+/** How long the magazine takes to slide sideways when it opens or closes. */
+const SHIFT_SECONDS = 0.6
+
+/** Starts slowly, speeds up, and settles gently. */
+function easeInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+}
+
 function ShiftX({ x, children }: { x: number; children: ReactNode }) {
   const group = useRef<Group>(null)
+  // The slide in progress: where it started, where it goes, and how far along it is.
+  const slide = useRef({ from: x, to: x, progress: 1 })
+  useEffect(() => {
+    const current = group.current
+    const from = current ? current.position.x : x
+    slide.current = { from, to: x, progress: from === x ? 1 : 0 }
+    invalidate()
+  }, [x])
   useFrame((_, delta) => {
     const current = group.current
-    if (!current) return
-    const from = current.position.x
-    if (Math.abs(x - from) < 0.0005) {
-      current.position.x = x
-      return
-    }
-    current.position.x = from + (x - from) * Math.min(1, delta * 5)
+    const state = slide.current
+    if (!current || state.progress >= 1) return
+    // A long frame (page images being drawn as the magazine opens) must not skip the slide.
+    state.progress = Math.min(1, state.progress + Math.min(delta, 1 / 30) / SHIFT_SECONDS)
+    current.position.x = state.from + (state.to - state.from) * easeInOut(state.progress)
     invalidate()
   })
-  useEffect(() => invalidate(), [x])
+  // The position is set once here and then only by the slide, so a new `x` glides over
+  // instead of jumping.
+  const [initialX] = useState(x)
   return (
-    <group ref={group} position={[x, 0, 0]}>
+    <group ref={group} position-x={initialX}>
       {children}
     </group>
   )

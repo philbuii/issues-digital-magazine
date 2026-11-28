@@ -141,6 +141,11 @@ export function CurrentIssue({
               Edit the cover
             </Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link to="/look/$magazineId" params={{ magazineId: magazine.id }}>
+              Reader look
+            </Link>
+          </Button>
         </div>
         {claim.error && <p className="text-destructive text-sm">{claim.error.message}</p>}
       </div>

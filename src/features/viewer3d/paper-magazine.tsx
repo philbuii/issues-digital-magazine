@@ -6,7 +6,7 @@ import { PAGE_H, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf, PageSource } from './book-layout'
 import type { BookView } from './book-view'
 import type { MagazineLook } from './look'
-import { SUN_DIRECTION } from './magazine-style'
+import { OPEN_DELAY_MS, SUN_DIRECTION } from './magazine-style'
 import { pageForView, viewForPage } from './page-index'
 import { PageRenderer } from './render-design'
 
@@ -162,9 +162,18 @@ export function PaperMagazine({
 
   const targetPage = pageForView(view, leafCount, singlePage)
   useEffect(() => {
-    if (magazine.page !== targetPage) magazine.goTo(targetPage, { animate: true })
-    invalidate()
-  }, [magazine, targetPage])
+    if (magazine.page === targetPage) return
+    const lastPage = leafCount * 2 - 1
+    const isClosed = (page: number) => page <= 0 || page >= lastPage
+    // Opening a spread: the magazine first glides to the middle, then the cover turns.
+    const delay =
+      !singlePage && isClosed(magazine.page) && !isClosed(targetPage) ? OPEN_DELAY_MS : 0
+    const timer = window.setTimeout(() => {
+      magazine.goTo(targetPage, { animate: true })
+      invalidate()
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [magazine, targetPage, leafCount, singlePage])
 
   // Render the page images near the reader; forget the rest.
   const [renderer] = useState(() => new PageRenderer(detail.pixelHeight))
