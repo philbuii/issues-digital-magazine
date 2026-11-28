@@ -1,22 +1,30 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, invalidate, useFrame } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import type { Vector3 } from 'three'
-import { Book, type BookDetail, type PageDrag } from './book'
-import { PAGE_W } from './book-geometry'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import type { Group } from 'three'
+import { CenterStaples, Spine } from './binding'
+import { bindingFor, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf } from './book-layout'
 import { stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
-import { MAGAZINE_STYLE, readCssColor } from './magazine-style'
+import { edgeColor, MAGAZINE_STYLE, readCssColor, SUN_DIRECTION } from './magazine-style'
+import { PaperMagazine, type PaperDetail } from './paper-magazine'
 import { playPageTurn } from './paper-sound'
 
 type Tier = 'preview' | 'low' | 'full'
 
-const DETAIL: Record<Tier, BookDetail & { dpr: number | [number, number]; shadows: boolean }> = {
-  preview: { pixelHeight: 700, segments: 24, rows: 4, window: 1, dpr: 1, shadows: false },
-  low: { pixelHeight: 1000, segments: 32, rows: 6, window: 1, dpr: 1, shadows: false },
-  full: { pixelHeight: 1400, segments: 48, rows: 10, window: 2, dpr: [1, 2], shadows: true },
+const DETAIL: Record<Tier, PaperDetail & { dpr: number | [number, number] }> = {
+  preview: { pixelHeight: 700, window: 1, dpr: 1, shadows: false },
+  low: { pixelHeight: 1000, window: 1, dpr: 1, shadows: false },
+  full: { pixelHeight: 1400, window: 2, dpr: [1, 2], shadows: true },
 }
 
 export type Magazine3DQuality = 'preview' | 'full'
@@ -30,6 +38,16 @@ export interface Magazine3DProps {
   quality: Magazine3DQuality
   /** Play a paper sound on page turns. */
   sound?: boolean
+  /** `front`: upright, floating in space. `table`: lying on a table, seen from a low angle. */
+  stage?: Magazine3DStage
+}
+
+export type Magazine3DStage = 'front' | 'table'
+
+/** How far the magazine leans back, per stage (radians), and how much shorter that makes it look. */
+const STAGES: Record<Magazine3DStage, { tilt: number; heightScale: number; widthScale: number }> = {
+  front: { tilt: 0.3, heightScale: 1, widthScale: 1 },
+  table: { tilt: 1.05, heightScale: 0.62, widthScale: 1.22 },
 }
 
 /** Phones and small laptops with few cores or little memory get the lighter scene. */
@@ -47,13 +65,8 @@ interface Gesture {
   x: number
   y: number
   time: number
-  mode: 'pending' | 'page' | 'swipe' | 'none'
-  direction: 1 | -1
-  index: number
-  progress: number
-  lastX: number
-  lastTime: number
-  velocity: number
+  /** `pending` until the pointer moves; a moved pointer is a drag for the magazine or camera. */
+  mode: 'pending' | 'none'
 }
 
 /**
@@ -69,6 +82,7 @@ export default function Magazine3D({
   singlePage = false,
   quality,
   sound = false,
+  stage = 'front',
 }: Magazine3DProps) {
   const [lowEnd, setLowEnd] = useState(isLowEndDevice)
   const tier: Tier = quality === 'preview' ? 'preview' : lowEnd ? 'low' : 'full'
@@ -76,11 +90,14 @@ export default function Magazine3D({
   const count = leaves.length
   const closed = view.flipped <= 0 || view.flipped >= count
   const [zoomed, setZoomed] = useState(false)
+  const [spineColor, setSpineColor] = useState<string | null>(null)
   const [paperColor] = useState(() =>
     readCssColor(MAGAZINE_STYLE.paperToken, MAGAZINE_STYLE.paperFallback),
   )
+  const [tableColor] = useState(() =>
+    readCssColor(MAGAZINE_STYLE.tableToken, MAGAZINE_STYLE.tableFallback),
+  )
 
-  const dragRef = useRef<PageDrag | null>(null)
   const rigRef = useRef<CameraRigApi | null>(null)
   const gesture = useRef<Gesture | null>(null)
   const pointers = useRef(new Set<number>())
@@ -105,19 +122,11 @@ export default function Magazine3D({
     [],
   )
 
-  function endPageDrag() {
-    if (dragRef.current) {
-      dragRef.current = null
-      invalidate()
-    }
-  }
-
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     pointers.current.add(event.pointerId)
     if (pointers.current.size > 1) {
       // A second finger: pinch zoom, not a page turn.
       gesture.current = null
-      endPageDrag()
       return
     }
     gesture.current = {
@@ -126,48 +135,14 @@ export default function Magazine3D({
       y: event.clientY,
       time: event.timeStamp,
       mode: 'pending',
-      direction: 1,
-      index: -1,
-      progress: 0,
-      lastX: event.clientX,
-      lastTime: event.timeStamp,
-      velocity: 0,
     }
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const g = gesture.current
-    if (!g || g.pointerId !== event.pointerId) return
-    const dx = event.clientX - g.x
-    const dy = event.clientY - g.y
-    const dt = Math.max(1, event.timeStamp - g.lastTime)
-    g.velocity = g.velocity * 0.6 + ((event.clientX - g.lastX) / dt) * 0.4
-    g.lastX = event.clientX
-    g.lastTime = event.timeStamp
-
-    if (g.mode === 'pending') {
-      if (Math.hypot(dx, dy) < TAP_MOVE_PX) return
-      if (closed || zoomed || Math.abs(dx) < Math.abs(dy) * 1.2) {
-        g.mode = 'none' // The camera controls handle it (rotate, pan).
-        return
-      }
-      g.direction = dx < 0 ? 1 : -1
-      const pageStep = singlePage && (g.direction === 1) === (view.side === 'left')
-      if (pageStep) {
-        g.mode = 'swipe'
-      } else {
-        g.mode = 'page'
-        g.index = g.direction === 1 ? view.flipped : view.flipped - 1
-      }
-    }
-
-    if (g.mode === 'page') {
-      const span = event.currentTarget.clientWidth * (singlePage ? 0.75 : 0.42)
-      g.progress = Math.min(1, Math.max(0, (-dx * g.direction) / span))
-      const angle = g.direction === 1 ? g.progress * Math.PI : (1 - g.progress) * Math.PI
-      dragRef.current = { index: g.index, angle }
-      invalidate()
-    }
+    if (!g || g.pointerId !== event.pointerId || g.mode !== 'pending') return
+    // Pages are dragged by the magazine itself; the camera handles the rest.
+    if (Math.hypot(event.clientX - g.x, event.clientY - g.y) >= TAP_MOVE_PX) g.mode = 'none'
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -175,8 +150,6 @@ export default function Magazine3D({
     const g = gesture.current
     if (!g || g.pointerId !== event.pointerId) return
     gesture.current = null
-    const dx = event.clientX - g.x
-
     if (g.mode === 'pending' && event.timeStamp - g.time < 600) {
       const rect = event.currentTarget.getBoundingClientRect()
       const direction = event.clientX - rect.left > rect.width / 2 ? 1 : -1
@@ -188,25 +161,12 @@ export default function Magazine3D({
         const next = stepView(v, direction, single, n)
         if (next.flipped !== v.flipped || next.side !== v.side) change(next)
       }, TAP_DELAY_MS)
-    } else if (g.mode === 'swipe') {
-      if (Math.abs(dx) > 40) onViewChange(stepView(view, g.direction, singlePage, count))
-    } else if (g.mode === 'page') {
-      const flick = g.velocity * -g.direction > 0.5 && g.progress > 0.06
-      if (g.progress > 0.4 || flick) {
-        onViewChange(
-          g.direction === 1
-            ? { flipped: view.flipped + 1, side: 'left' }
-            : { flipped: view.flipped - 1, side: 'right' },
-        )
-      }
     }
-    endPageDrag()
   }
 
   function onPointerCancel(event: PointerEvent<HTMLDivElement>) {
     pointers.current.delete(event.pointerId)
     gesture.current = null
-    endPageDrag()
   }
 
   function onDoubleClick() {
@@ -214,11 +174,14 @@ export default function Magazine3D({
     tapTimer.current = null
   }
 
+  const binding = bindingFor(count)
+  const middle = Math.round(count / 2)
+
   // Center what's visible: the closed magazine, the open spread, or one page of it.
   let shiftX = 0
   if (view.flipped <= 0) shiftX = -PAGE_W / 2
   else if (view.flipped >= count) shiftX = PAGE_W / 2
-  else if (singlePage) shiftX = view.side === 'right' ? -PAGE_W / 2 : PAGE_W / 2
+  else if (singlePage) shiftX = -PAGE_W / 2
 
   return (
     <div
@@ -231,7 +194,7 @@ export default function Magazine3D({
     >
       <Canvas
         flat
-        shadows={detail.shadows ? 'soft' : false}
+        shadows={detail.shadows ? 'basic' : false}
         frameloop="demand"
         dpr={detail.dpr}
         camera={{ position: [0, 0, fitDistance(1.6, singlePage)], fov: CAMERA_FOV }}
@@ -241,63 +204,134 @@ export default function Magazine3D({
         {tier === 'full' && <FrameBudget onSlow={() => setLowEnd(true)} />}
         <CameraRig
           singlePage={singlePage}
+          heightScale={STAGES[stage].heightScale}
+          widthScale={STAGES[stage].widthScale}
           closed={closed}
           zoomed={zoomed}
           onZoomedChange={setZoomed}
           apiRef={rigRef}
         />
-        {/* Tilted back a little, like a magazine held in front of you. */}
-        <group rotation={[-0.3, 0, 0]}>
-          <Book
-            leaves={leaves}
-            flipped={view.flipped}
-            shiftX={shiftX}
-            detail={detail}
-            paperColor={paperColor}
-            dragRef={dragRef}
-            onDoubleClick={(point: Vector3) => rigRef.current?.toggleZoom(point)}
-          />
-        </group>
+        {/* Tilted back a little, like a magazine held in front of you, or lying on a table. */}
+        <Tilt angle={STAGES[stage].tilt}>
+          {stage === 'table' && <Table color={tableColor} />}
+          <ShiftX x={shiftX}>
+            <PaperMagazine
+              leaves={leaves}
+              view={view}
+              onViewChange={onViewChange}
+              singlePage={singlePage}
+              inputEnabled={!closed && !zoomed}
+              detail={detail}
+              paperColor={paperColor}
+              onDoubleClick={(point) => rigRef.current?.toggleZoom(point)}
+              onCoverRendered={(canvas) => setSpineColor(edgeColor(canvas, paperColor))}
+            />
+            {closed && (
+              <Spine
+                binding={binding}
+                thickness={Math.max(0.004, count * SHEET_GAP * PAGE_W)}
+                side={view.flipped <= 0 ? 'right' : 'left'}
+                color={spineColor ?? paperColor}
+              />
+            )}
+            {binding === 'saddle' && view.flipped === middle && (
+              <CenterStaples
+                z={(Math.max(middle - 1, count - 1 - middle) + 0.5) * SHEET_GAP * PAGE_W + 0.004}
+              />
+            )}
+          </ShiftX>
+        </Tilt>
       </Canvas>
     </div>
   )
 }
 
 /**
- * A soft studio: one key light that casts the page shadows, plus an environment made
- * of a few light panels (built in the scene, nothing is downloaded) for the cover's gloss.
+ * Daylight from a window: a warm sky light, and a sun from the upper left that casts the
+ * page shadows. A few light panels (built in the scene, nothing is downloaded) give the
+ * ink and the cover a soft sheen.
  */
 function Lights({ shadows, preview }: { shadows: boolean; preview: boolean }) {
   return (
     <>
-      <ambientLight intensity={0.18} />
-      {/* Soft fill from the left, so a page in mid-turn isn't in deep shadow. */}
-      <directionalLight position={[-5, 1, 4]} intensity={0.3} />
-      {/* And from behind, for the back of a closed magazine turned around. */}
-      <directionalLight position={[1, 2, -6]} intensity={0.7} />
+      <hemisphereLight args={['#fffdf8', '#c2bba9', 1.7]} />
+      {/* From behind, for the back of a closed magazine turned around. */}
+      <directionalLight position={[1, 2, -6]} intensity={0.6} />
       <directionalLight
-        position={[2.2, 3.2, 7]}
+        position={SUN_DIRECTION}
         intensity={MAGAZINE_STYLE.keyLight}
+        color="#fffaf0"
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-radius={6}
+        shadow-bias={-0.0007}
+        shadow-normalBias={0.002}
         shadow-camera-left={-4}
         shadow-camera-right={4}
         shadow-camera-top={4}
         shadow-camera-bottom={-4}
-        shadow-camera-near={1}
+        shadow-camera-near={0.5}
         shadow-camera-far={20}
       />
       <Environment resolution={preview ? 64 : 256} frames={1}>
-        <Lightformer form="rect" intensity={2.2} position={[0, 4, 6]} scale={[12, 5, 1]} />
-        <Lightformer form="rect" intensity={1.2} position={[-6, 0, 3]} scale={[3, 8, 1]} />
-        <Lightformer form="rect" intensity={0.8} position={[6, -1, 4]} scale={[3, 8, 1]} />
-        <Lightformer form="rect" intensity={0.5} position={[0, -6, 2]} scale={[12, 3, 1]} />
-        <Lightformer form="rect" intensity={1.4} position={[0, 3, -6]} scale={[10, 5, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-4, 3, 6]} scale={[8, 5, 1]} />
+        <Lightformer form="rect" intensity={0.5} position={[6, -1, 4]} scale={[3, 8, 1]} />
+        <Lightformer form="rect" intensity={0.8} position={[0, 3, -6]} scale={[10, 5, 1]} />
       </Environment>
     </>
+  )
+}
+
+/** Leans its children back by `angle` (radians around x), smoothly. */
+function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
+  const group = useRef<Group>(null)
+  useFrame((_, delta) => {
+    const current = group.current
+    if (!current) return
+    const from = -current.rotation.x
+    if (Math.abs(angle - from) < 0.0005) {
+      current.rotation.x = -angle
+      return
+    }
+    current.rotation.x = -(from + (angle - from) * Math.min(1, delta * 4))
+    invalidate()
+  })
+  useEffect(() => invalidate(), [angle])
+  return (
+    <group ref={group} rotation={[-angle, 0, 0]}>
+      {children}
+    </group>
+  )
+}
+
+/** A plain table top under the magazine, catching its shadow. */
+function Table({ color }: { color: string }) {
+  return (
+    <mesh position={[0, 0, -0.004]} receiveShadow>
+      <planeGeometry args={[40, 40]} />
+      <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+    </mesh>
+  )
+}
+
+/** Slides its children along x to `x`, smoothly. */
+function ShiftX({ x, children }: { x: number; children: ReactNode }) {
+  const group = useRef<Group>(null)
+  useFrame((_, delta) => {
+    const current = group.current
+    if (!current) return
+    const from = current.position.x
+    if (Math.abs(x - from) < 0.0005) {
+      current.position.x = x
+      return
+    }
+    current.position.x = from + (x - from) * Math.min(1, delta * 5)
+    invalidate()
+  })
+  useEffect(() => invalidate(), [x])
+  return (
+    <group ref={group} position={[x, 0, 0]}>
+      {children}
+    </group>
   )
 }
 
