@@ -15,7 +15,13 @@ import type { Leaf } from './book-layout'
 import { stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
-import { edgeColor, MAGAZINE_STYLE, readCssColor, SUN_DIRECTION } from './magazine-style'
+import {
+  edgeColor,
+  MAGAZINE_STYLE,
+  OPEN_DELAY_MS,
+  readCssColor,
+  SUN_DIRECTION,
+} from './magazine-style'
 import { DEFAULT_LOOK, type MagazineLook } from './look'
 import { PaperMagazine, type PaperDetail } from './paper-magazine'
 import { playPageTurn } from './paper-sound'
@@ -114,9 +120,16 @@ export default function Magazine3D({
   // Paper sound whenever pages turn, however they were turned.
   const lastFlipped = useRef(view.flipped)
   useEffect(() => {
-    const turned = Math.abs(view.flipped - lastFlipped.current)
+    const from = lastFlipped.current
+    const turned = Math.abs(view.flipped - from)
     lastFlipped.current = view.flipped
-    if (sound && turned > 0) playPageTurn(Math.min(1, 0.65 + turned * 0.15))
+    if (!sound || turned === 0) return
+    const { count: leafCount, singlePage: single } = latest.current
+    const isClosed = (flipped: number) => flipped <= 0 || flipped >= leafCount
+    const cover = isClosed(from) || isClosed(view.flipped)
+    // When it opens, the cover waits for the magazine to glide to the middle.
+    const delay = !single && isClosed(from) && !isClosed(view.flipped) ? OPEN_DELAY_MS / 1000 : 0
+    playPageTurn(cover ? 'cover' : turned > 1 ? 'pages' : 'page', 0.65 + turned * 0.15, delay)
   }, [view.flipped, sound])
 
   useEffect(

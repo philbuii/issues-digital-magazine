@@ -61,3 +61,6 @@ export function edgeColor(canvas: HTMLCanvasElement, fallback: string): string {
 
 /** Where the key light sits, in the magazine's own frame (only the direction counts). */
 export const SUN_DIRECTION: [number, number, number] = [-3.5, 2.8, 6]
+
+/** How long the cover waits for the magazine to glide to the middle before it turns. */
+export const OPEN_DELAY_MS = 300

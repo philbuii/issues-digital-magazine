@@ -6,7 +6,7 @@ import { PAGE_H, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf, PageSource } from './book-layout'
 import type { BookView } from './book-view'
 import type { MagazineLook } from './look'
-import { SUN_DIRECTION } from './magazine-style'
+import { OPEN_DELAY_MS, SUN_DIRECTION } from './magazine-style'
 import { pageForView, viewForPage } from './page-index'
 import { PageRenderer } from './render-design'
 
@@ -17,9 +17,6 @@ export interface PaperDetail {
   window: number
   shadows: boolean
 }
-
-/** How long the cover waits for the magazine to glide to the middle before it turns. */
-const OPEN_DELAY_MS = 300
 
 function blankCanvas(color: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
