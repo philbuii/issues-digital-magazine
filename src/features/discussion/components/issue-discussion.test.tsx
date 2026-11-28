@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type * as Api from '../api'
 import type { CommentRow } from '../thread'
 import { IssueDiscussion } from './issue-discussion'
 
@@ -30,7 +31,7 @@ const rows: CommentRow[] = [
 ]
 
 vi.mock('../api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../api')>()
+  const actual = await importOriginal<typeof Api>()
   return {
     ...actual,
     commentsQuery: (issueId: string) => ({
