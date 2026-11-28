@@ -18,6 +18,9 @@ export interface PaperDetail {
   shadows: boolean
 }
 
+/** How long the cover waits for the magazine to glide to the middle before it turns. */
+const OPEN_DELAY_MS = 300
+
 function blankCanvas(color: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = 4
@@ -162,9 +165,18 @@ export function PaperMagazine({
 
   const targetPage = pageForView(view, leafCount, singlePage)
   useEffect(() => {
-    if (magazine.page !== targetPage) magazine.goTo(targetPage, { animate: true })
-    invalidate()
-  }, [magazine, targetPage])
+    if (magazine.page === targetPage) return
+    const lastPage = leafCount * 2 - 1
+    const isClosed = (page: number) => page <= 0 || page >= lastPage
+    // Opening a spread: the magazine first glides to the middle, then the cover turns.
+    const delay =
+      !singlePage && isClosed(magazine.page) && !isClosed(targetPage) ? OPEN_DELAY_MS : 0
+    const timer = window.setTimeout(() => {
+      magazine.goTo(targetPage, { animate: true })
+      invalidate()
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [magazine, targetPage, leafCount, singlePage])
 
   // Render the page images near the reader; forget the rest.
   const [renderer] = useState(() => new PageRenderer(detail.pixelHeight))

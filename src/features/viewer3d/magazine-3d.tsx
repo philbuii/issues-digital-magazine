@@ -309,8 +309,10 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
     invalidate()
   })
   useEffect(() => invalidate(), [angle])
+  // Set once: afterwards only the frame loop turns it, so a new angle eases over.
+  const [initialAngle] = useState(angle)
   return (
-    <group ref={group} rotation={[-angle, 0, 0]}>
+    <group ref={group} rotation-x={-initialAngle}>
       {children}
     </group>
   )
@@ -333,22 +335,38 @@ function Table({ color, shadow }: { color: string; shadow: number }) {
 }
 
 /** Slides its children along x to `x`, smoothly. */
+/** How long the magazine takes to slide sideways when it opens or closes. */
+const SHIFT_SECONDS = 0.6
+
+/** Starts slowly, speeds up, and settles gently. */
+function easeInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+}
+
 function ShiftX({ x, children }: { x: number; children: ReactNode }) {
   const group = useRef<Group>(null)
+  // The slide in progress: where it started, where it goes, and how far along it is.
+  const slide = useRef({ from: x, to: x, progress: 1 })
+  useEffect(() => {
+    const current = group.current
+    const from = current ? current.position.x : x
+    slide.current = { from, to: x, progress: from === x ? 1 : 0 }
+    invalidate()
+  }, [x])
   useFrame((_, delta) => {
     const current = group.current
-    if (!current) return
-    const from = current.position.x
-    if (Math.abs(x - from) < 0.0005) {
-      current.position.x = x
-      return
-    }
-    current.position.x = from + (x - from) * Math.min(1, delta * 5)
+    const state = slide.current
+    if (!current || state.progress >= 1) return
+    // A long frame (page images being drawn as the magazine opens) must not skip the slide.
+    state.progress = Math.min(1, state.progress + Math.min(delta, 1 / 30) / SHIFT_SECONDS)
+    current.position.x = state.from + (state.to - state.from) * easeInOut(state.progress)
     invalidate()
   })
-  useEffect(() => invalidate(), [x])
+  // The position is set once here and then only by the slide, so a new `x` glides over
+  // instead of jumping.
+  const [initialX] = useState(x)
   return (
-    <group ref={group} position={[x, 0, 0]}>
+    <group ref={group} position-x={initialX}>
       {children}
     </group>
   )
