@@ -123,6 +123,12 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 4. Under **Settings → Build → Variables**, add `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_PUBLISHABLE_KEY` (they are baked in at build time). Copy them from
    Infisical `prod`; they are public, so a manual copy is fine.
+   Worker Previews (PR previews) have their own build settings and don't inherit
+   production's: add the same two variables to the **Preview** build variables too. Each
+   preview copies those settings when it is created, so a preview made before you added
+   them needs the variables set on it (or `?patch_existing_previews=true` via the API) and
+   a rebuild. Without them the preview's login fails with
+   `Missing public env var for "supabaseUrl"`.
 5. Runtime secrets for the Worker (none yet) come from Infisical's **Cloudflare Workers** secret
    sync (`prod` → Worker `issues-digital-magazine`), not from `wrangler secret put`.
 
