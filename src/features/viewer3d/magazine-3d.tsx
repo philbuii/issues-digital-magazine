@@ -16,6 +16,7 @@ import { stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
 import { edgeColor, MAGAZINE_STYLE, readCssColor, SUN_DIRECTION } from './magazine-style'
+import { DEFAULT_LOOK, type MagazineLook } from './look'
 import { PaperMagazine, type PaperDetail } from './paper-magazine'
 import { playPageTurn } from './paper-sound'
 
@@ -40,6 +41,8 @@ export interface Magazine3DProps {
   sound?: boolean
   /** `front`: upright, floating in space. `table`: lying on a table, seen from a low angle. */
   stage?: Magazine3DStage
+  /** Paper, page-turn and light settings. */
+  look?: MagazineLook
 }
 
 export type Magazine3DStage = 'front' | 'table'
@@ -83,6 +86,7 @@ export default function Magazine3D({
   quality,
   sound = false,
   stage = 'front',
+  look = DEFAULT_LOOK,
 }: Magazine3DProps) {
   const [lowEnd, setLowEnd] = useState(isLowEndDevice)
   const tier: Tier = quality === 'preview' ? 'preview' : lowEnd ? 'low' : 'full'
@@ -200,7 +204,7 @@ export default function Magazine3D({
         camera={{ position: [0, 0, fitDistance(1.6, singlePage)], fov: CAMERA_FOV }}
         gl={{ antialias: true, alpha: true }}
       >
-        <Lights shadows={detail.shadows} preview={tier === 'preview'} />
+        <Lights shadows={detail.shadows} preview={tier === 'preview'} look={look} />
         {tier === 'full' && <FrameBudget onSlow={() => setLowEnd(true)} />}
         <CameraRig
           singlePage={singlePage}
@@ -213,7 +217,7 @@ export default function Magazine3D({
         />
         {/* Tilted back a little, like a magazine held in front of you, or lying on a table. */}
         <Tilt angle={STAGES[stage].tilt}>
-          {stage === 'table' && <Table color={tableColor} />}
+          {stage === 'table' && <Table color={tableColor} shadow={look.shadow} />}
           <ShiftX x={shiftX}>
             <PaperMagazine
               leaves={leaves}
@@ -225,6 +229,7 @@ export default function Magazine3D({
               paperColor={paperColor}
               onDoubleClick={(point) => rigRef.current?.toggleZoom(point)}
               onCoverRendered={(canvas) => setSpineColor(edgeColor(canvas, paperColor))}
+              look={look}
             />
             {closed && (
               <Spine
@@ -251,15 +256,23 @@ export default function Magazine3D({
  * page shadows. A few light panels (built in the scene, nothing is downloaded) give the
  * ink and the cover a soft sheen.
  */
-function Lights({ shadows, preview }: { shadows: boolean; preview: boolean }) {
+function Lights({
+  shadows,
+  preview,
+  look,
+}: {
+  shadows: boolean
+  preview: boolean
+  look: MagazineLook
+}) {
   return (
     <>
-      <hemisphereLight args={['#fffdf8', '#c2bba9', 1.7]} />
+      <hemisphereLight args={['#fffdf8', '#c2bba9', look.sky]} />
       {/* From behind, for the back of a closed magazine turned around. */}
       <directionalLight position={[1, 2, -6]} intensity={0.6} />
       <directionalLight
         position={SUN_DIRECTION}
-        intensity={MAGAZINE_STYLE.keyLight}
+        intensity={look.sun}
         color="#fffaf0"
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
@@ -303,13 +316,19 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
   )
 }
 
-/** A plain table top under the magazine, catching its shadow. */
-function Table({ color }: { color: string }) {
+/** A plain table top under the magazine, with its shadow at `shadow` strength. */
+function Table({ color, shadow }: { color: string; shadow: number }) {
   return (
-    <mesh position={[0, 0, -0.004]} receiveShadow>
-      <planeGeometry args={[40, 40]} />
-      <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-    </mesh>
+    <>
+      <mesh position={[0, 0, -0.005]}>
+        <planeGeometry args={[40, 40]} />
+        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+      </mesh>
+      <mesh position={[0, 0, -0.004]} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+        <shadowMaterial opacity={shadow} />
+      </mesh>
+    </>
   )
 }
 

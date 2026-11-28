@@ -5,6 +5,7 @@ import { CanvasTexture, SRGBColorSpace, type Vector3 } from 'three'
 import { PAGE_H, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf, PageSource } from './book-layout'
 import type { BookView } from './book-view'
+import type { MagazineLook } from './look'
 import { SUN_DIRECTION } from './magazine-style'
 import { pageForView, viewForPage } from './page-index'
 import { PageRenderer } from './render-design'
@@ -27,6 +28,24 @@ function blankCanvas(color: string): HTMLCanvasElement {
     context.fillRect(0, 0, 4, 4)
   }
   return canvas
+}
+
+/** The paper and motion options for a look. */
+function lookOptions(look: MagazineLook, paperColor: string) {
+  return {
+    paper: {
+      backColor: paperColor,
+      sheetGap: SHEET_GAP,
+      grain: look.grain > 0,
+      grainStrength: look.grain,
+      inkGloss: look.inkGloss,
+      roughness: look.roughness,
+      showThrough: look.showThrough,
+      bulge: look.bulge,
+      wrinkles: look.wrinkles,
+    },
+    motion: { curl: look.curl, maxTilt: look.tilt, speed: look.speed },
+  }
 }
 
 /** The magazine is an object we own and configure from effects. */
@@ -59,6 +78,7 @@ export function PaperMagazine({
   paperColor,
   onDoubleClick,
   onCoverRendered,
+  look,
 }: {
   leaves: Leaf[]
   view: BookView
@@ -71,6 +91,7 @@ export function PaperMagazine({
   onDoubleClick: (point: Vector3) => void
   /** The front cover's image, once rendered (for the spine's color). */
   onCoverRendered?: (canvas: HTMLCanvasElement) => void
+  look: MagazineLook
 }) {
   const { gl, camera } = useThree()
   const pages = useMemo(() => leaves.flatMap((leaf) => [leaf.front, leaf.back]), [leaves])
@@ -90,7 +111,7 @@ export function PaperMagazine({
           layout: singlePage ? 'single' : 'spread',
           pageAspect: PAGE_H / PAGE_W,
           loop: false,
-          paper: { backColor: paperColor, sheetGap: SHEET_GAP },
+          ...lookOptions(look, paperColor),
           lighting: { sun: { position: SUN_DIRECTION }, shadows: detail.shadows },
           // Taps, keys and zoom are handled by the reader; the magazine takes drags.
           interaction: { click: false, hold: false, keyboard: false },
@@ -103,11 +124,11 @@ export function PaperMagazine({
     magazine.update({
       pages: textures,
       layout: singlePage ? 'single' : 'spread',
-      paper: { backColor: paperColor, sheetGap: SHEET_GAP },
+      ...lookOptions(look, paperColor),
       lighting: { sun: { position: SUN_DIRECTION }, shadows: detail.shadows },
     })
     invalidate()
-  }, [magazine, textures, singlePage, paperColor, detail.shadows])
+  }, [magazine, textures, singlePage, paperColor, detail.shadows, look])
 
   useEffect(() => setInputEnabled(magazine, inputEnabled), [magazine, inputEnabled])
 

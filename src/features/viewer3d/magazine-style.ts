@@ -12,8 +12,6 @@ export const MAGAZINE_STYLE = {
   tableFallback: '#d6d0c6',
   /** Cover and glued spine: light gloss. */
   coverRoughness: 0.42,
-  /** The sun's strength; it casts the page shadows. */
-  keyLight: 1.8,
   environment: 0.45,
   /** Staples: polished steel. */
   stapleColor: '#d4d8de',
