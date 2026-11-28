@@ -370,10 +370,16 @@ function LeafMesh({
   )
 }
 
+/** Bottom of a paper block: between the outermost leaf (1 leaf up) and the next one. */
+const BLOCK_FLOOR = 1.5 * LEAF_THICKNESS
+
 /** Builds the paper block of one stack: a profile in x/z (dipping into the gutter) extruded along y. */
 function blockGeometry(height: number, openness: number): ExtrudeGeometry {
+  // The block starts above the outermost leaf, so that leaf (the back cover of a closed
+  // magazine) stays visible from behind. Open, it reaches down to the binding as before.
+  const bottom = BLOCK_FLOOR * (1 - openness)
   const shape = new Shape()
-  shape.moveTo(0, 0)
+  shape.moveTo(0, bottom)
   const steps = 16
   for (let i = 0; i <= steps; i++) {
     const s = (i / steps) * GUTTER_WIDTH
@@ -381,7 +387,7 @@ function blockGeometry(height: number, openness: number): ExtrudeGeometry {
     shape.lineTo(s, height + gutterDip(s, height + LEAF_THICKNESS, openness))
   }
   shape.lineTo(PAGE_W - 0.002, height)
-  shape.lineTo(PAGE_W - 0.002, 0)
+  shape.lineTo(PAGE_W - 0.002, bottom)
   shape.closePath()
   const geometry = new ExtrudeGeometry(shape, { depth: PAGE_H - 0.004, bevelEnabled: false })
   geometry.rotateX(Math.PI / 2)
@@ -410,8 +416,9 @@ function StackBlock({
     if (last && last.height === height && Math.abs(last.openness - shared.openness) < 1e-3) return
     built.current = { height, openness: shared.openness }
     current.geometry.dispose()
-    current.visible = height > 0
-    if (height > 0) current.geometry = blockGeometry(height, shared.openness)
+    const show = height > BLOCK_FLOOR * (1 - shared.openness) + 1e-6
+    current.visible = show
+    if (show) current.geometry = blockGeometry(height, shared.openness)
     invalidate()
   })
   useEffect(() => {
