@@ -74,6 +74,10 @@ function PrivacyPage() {
           tracking, advertising or analytics cookies. We serve fonts ourselves, so your browser
           loads nothing from Google Fonts or other third parties.
         </p>
+        <p>
+          If you switch off the page-turn sound in the reader, your browser remembers that choice in
+          its local storage. It stays on your device and is never sent to us.
+        </p>
       </section>
 
       <section>

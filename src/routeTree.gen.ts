@@ -24,6 +24,7 @@ import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueI
 import { Route as AppDiscussionIssueIdRouteImport } from './routes/_app/discussion/$issueId'
 import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
 import { Route as AppJoinCodeRouteImport } from './routes/_app/join/$code'
+import { Route as AppLookMagazineIdRouteImport } from './routes/_app/look/$magazineId'
 import { Route as AppMagazinesIndexRouteImport } from './routes/_app/magazines/index'
 import { Route as AppMagazinesMagazineIdRouteImport } from './routes/_app/magazines/$magazineId'
 import { Route as AppReadIssueIdRouteImport } from './routes/_app/read/$issueId'
@@ -103,6 +104,11 @@ const AppJoinCodeRoute = AppJoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLookMagazineIdRoute = AppLookMagazineIdRouteImport.update({
+  id: '/look/$magazineId',
+  path: '/look/$magazineId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMagazinesIndexRoute = AppMagazinesIndexRouteImport.update({
   id: '/magazines/',
   path: '/magazines/',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/look/$magazineId': typeof AppLookMagazineIdRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/read/$issueId': typeof AppReadIssueIdRoute
   '/magazines/': typeof AppMagazinesIndexRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/look/$magazineId': typeof AppLookMagazineIdRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/read/$issueId': typeof AppReadIssueIdRoute
   '/magazines': typeof AppMagazinesIndexRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/_app/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/_app/join/$code': typeof AppJoinCodeRoute
+  '/_app/look/$magazineId': typeof AppLookMagazineIdRoute
   '/_app/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/_app/read/$issueId': typeof AppReadIssueIdRoute
   '/_app/magazines/': typeof AppMagazinesIndexRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
+    | '/look/$magazineId'
     | '/magazines/$magazineId'
     | '/read/$issueId'
     | '/magazines/'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
+    | '/look/$magazineId'
     | '/magazines/$magazineId'
     | '/read/$issueId'
     | '/magazines'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/_app/discussion/$issueId'
     | '/_app/editor/$spreadId'
     | '/_app/join/$code'
+    | '/_app/look/$magazineId'
     | '/_app/magazines/$magazineId'
     | '/_app/read/$issueId'
     | '/_app/magazines/'
@@ -369,6 +381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJoinCodeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/look/$magazineId': {
+      id: '/_app/look/$magazineId'
+      path: '/look/$magazineId'
+      fullPath: '/look/$magazineId'
+      preLoaderRoute: typeof AppLookMagazineIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/magazines/': {
       id: '/_app/magazines/'
       path: '/magazines'
@@ -407,6 +426,7 @@ interface AppRouteChildren {
   AppDiscussionIssueIdRoute: typeof AppDiscussionIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
   AppJoinCodeRoute: typeof AppJoinCodeRoute
+  AppLookMagazineIdRoute: typeof AppLookMagazineIdRoute
   AppMagazinesMagazineIdRoute: typeof AppMagazinesMagazineIdRoute
   AppReadIssueIdRoute: typeof AppReadIssueIdRoute
   AppMagazinesIndexRoute: typeof AppMagazinesIndexRoute
@@ -419,6 +439,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDiscussionIssueIdRoute: AppDiscussionIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
   AppJoinCodeRoute: AppJoinCodeRoute,
+  AppLookMagazineIdRoute: AppLookMagazineIdRoute,
   AppMagazinesMagazineIdRoute: AppMagazinesMagazineIdRoute,
   AppReadIssueIdRoute: AppReadIssueIdRoute,
   AppMagazinesIndexRoute: AppMagazinesIndexRoute,
