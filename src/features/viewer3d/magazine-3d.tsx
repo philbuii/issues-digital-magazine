@@ -129,7 +129,7 @@ export default function Magazine3D({
     const cover = isClosed(from) || isClosed(view.flipped)
     // When it opens, the cover waits for the magazine to glide to the middle.
     const delay = !single && isClosed(from) && !isClosed(view.flipped) ? OPEN_DELAY_MS / 1000 : 0
-    playPageTurn(cover ? 'cover' : turned > 1 ? 'pages' : 'page', 0.65 + turned * 0.15, delay)
+    playPageTurn(cover ? 'cover' : 'page', 0.65 + turned * 0.15, delay)
   }, [view.flipped, sound])
 
   useEffect(

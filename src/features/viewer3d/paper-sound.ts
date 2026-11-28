@@ -5,11 +5,10 @@ import { useSyncExternalStore } from 'react'
  * the app in `public/sounds/`, so nothing is requested from anyone else). They load on
  * the first turn; until then a rustle is synthesised from filtered noise.
  */
-export type TurnKind = 'page' | 'pages' | 'cover'
+export type TurnKind = 'page' | 'cover'
 
 const SOUND_FILES: Record<TurnKind, readonly string[]> = {
   page: ['turn-1', 'turn-2', 'turn-3', 'turn-4'],
-  pages: ['riffle'],
   cover: ['cover'],
 }
 
