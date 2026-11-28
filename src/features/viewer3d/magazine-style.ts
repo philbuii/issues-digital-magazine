@@ -7,26 +7,16 @@ export const MAGAZINE_STYLE = {
   /** CSS variable for the paper color (blank pages, page edges). */
   paperToken: '--magazine-paper',
   paperFallback: '#f7f5f0',
-  /** Inner pages: silk matt. */
-  innerRoughness: 0.62,
-  /** Cover: light gloss with a clear coat that catches the light. */
+  /** The table under the magazine in the table view. */
+  tableToken: '--magazine-table',
+  tableFallback: '#d6d0c6',
+  /** Cover and glued spine: light gloss. */
   coverRoughness: 0.42,
-  coverClearcoat: 0.3,
-  coverClearcoatRoughness: 0.22,
-  /** How much the cover resists bending compared to inner pages. */
-  coverCurl: 0.45,
-  pageCurl: 1.15,
-  pageTilt: 0.35,
-  /** Darkening toward the spine on each page (0 = none, 1 = black at the fold). */
-  gutterShadow: 0.38,
-  /** How far from the spine the fold shadow reaches, as a share of the page width. */
-  gutterShadowWidth: 0.14,
-  /** Darkening between the leaves on the page edges. */
-  edgeLines: 0.16,
-  keyLight: 0.8,
+  /** The sun's strength; it casts the page shadows. */
+  keyLight: 1.8,
   environment: 0.45,
-  /** Staples: brushed steel. */
-  stapleColor: '#8f939b',
+  /** Staples: polished steel. */
+  stapleColor: '#d4d8de',
 } as const
 
 /**
@@ -70,3 +60,6 @@ export function edgeColor(canvas: HTMLCanvasElement, fallback: string): string {
       .padStart(2, '0')
   return `#${hex(r)}${hex(g)}${hex(b)}`
 }
+
+/** Where the key light sits, in the magazine's own frame (only the direction counts). */
+export const SUN_DIRECTION: [number, number, number] = [-3.5, 2.8, 6]

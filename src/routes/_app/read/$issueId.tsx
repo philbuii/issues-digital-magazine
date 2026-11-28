@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { Volume2, VolumeX } from 'lucide-react'
+import { LampDesk, RectangleVertical, Volume2, VolumeX } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { issueQuery, publishedSpreadsQuery } from '~/features/magazines/api'
@@ -13,6 +13,7 @@ import {
   viewLabel,
   type BookView,
 } from '~/features/viewer3d/book-view'
+import type { Magazine3DStage } from '~/features/viewer3d/magazine-3d'
 import { setSoundEnabled, useSoundEnabled } from '~/features/viewer3d/paper-sound'
 import { useSinglePage } from '~/features/viewer3d/use-single-page'
 import { parseDesign } from '~/lib/design'
@@ -32,6 +33,7 @@ function ReaderPage() {
   const [view, setView] = useState<BookView>(CLOSED_VIEW)
   const singlePage = useSinglePage()
   const sound = useSoundEnabled()
+  const [stage, setStage] = useState<Magazine3DStage>('front')
 
   const leaves = useMemo(() => {
     if (!issue.data || !spreads.data) return []
@@ -136,6 +138,7 @@ function ReaderPage() {
                 singlePage={singlePage}
                 quality="full"
                 sound={sound}
+                stage={stage}
               />
             </Suspense>
           )}
@@ -175,6 +178,15 @@ function ReaderPage() {
             disabled={isAtEnd(view, 1, singlePage, leaves.length)}
           >
             <span className="hidden sm:inline">Next</span> →
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setStage((s) => (s === 'front' ? 'table' : 'front'))}
+            aria-label={stage === 'front' ? 'Show on a table' : 'Show upright'}
+            title={stage === 'front' ? 'Upright view' : 'Table view'}
+          >
+            {stage === 'front' ? <RectangleVertical /> : <LampDesk />}
           </Button>
           <Button
             variant="ghost"

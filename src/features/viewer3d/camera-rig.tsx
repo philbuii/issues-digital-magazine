@@ -15,12 +15,17 @@ export interface CameraRigApi {
  */
 export function CameraRig({
   singlePage,
+  heightScale,
+  widthScale,
   closed,
   zoomed,
   onZoomedChange,
   apiRef,
 }: {
   singlePage: boolean
+  /** How much shorter the tilted magazine looks (see `fitDistance`). */
+  heightScale: number
+  widthScale: number
   closed: boolean
   zoomed: boolean
   onZoomedChange: (zoomed: boolean) => void
@@ -30,7 +35,7 @@ export function CameraRig({
   const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height))
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const goal = useRef<{ position: Vector3; target: Vector3 } | null>(null)
-  const distance = fitDistance(aspect, singlePage)
+  const distance = fitDistance(aspect, singlePage, heightScale, widthScale)
 
   const home = (target = new Vector3(), scale = 1) => ({
     position: target.clone().add(new Vector3(0, 0, distance * scale)),
