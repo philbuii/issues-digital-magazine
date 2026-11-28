@@ -14,7 +14,7 @@ import {
   type MagazineLook,
 } from '~/features/viewer3d/look'
 import type { Magazine3DStage } from '~/features/viewer3d/magazine-3d'
-import { parseDesign } from '~/lib/design'
+import { isDesignEmpty, parseDesign } from '~/lib/design'
 import { issuesQuery, magazineKeys, mySpreadsQuery, setMagazineLook, type Magazine } from '../api'
 
 const Magazine3D = lazy(() => import('~/features/viewer3d/magazine-3d'))
@@ -33,21 +33,26 @@ export function LookEditor({ magazine, userId }: { magazine: Magazine; userId: s
 
   const solo = magazine.type === 'solo'
   const issues = useQuery({ ...issuesQuery(magazine.id), enabled: solo })
-  const latest = issues.data?.[0]
+  // The newest published issue, as readers know it; a fresh draft is usually still empty.
+  const latest = issues.data?.find((issue) => issue.status === 'published') ?? issues.data?.[0]
   const mine = useQuery({
     ...mySpreadsQuery(latest?.id ?? '', userId),
     enabled: solo && latest !== undefined,
   })
-  const ownPages = solo && (mine.data?.length ?? 0) > 0
+  const ownSpreads = useMemo(
+    () => mine.data?.filter((spread) => !isDesignEmpty(spread.design)) ?? [],
+    [mine.data],
+  )
+  const ownPages = solo && ownSpreads.length > 0
   const leaves = useMemo(() => {
-    if (latest && mine.data && mine.data.length > 0) {
+    if (latest && ownSpreads.length > 0) {
       return buildLeaves(
         { key: `cover-${latest.id}`, design: parseDesign(latest.cover_design) },
-        mine.data.map((spread) => ({ key: spread.id, design: spread.design })),
+        ownSpreads.map((spread) => ({ key: spread.id, design: spread.design })),
       )
     }
     return buildLeaves(EXAMPLE_COVER, EXAMPLE_SPREADS)
-  }, [latest, mine.data])
+  }, [latest, ownSpreads])
 
   const save = useMutation({
     mutationFn: () => setMagazineLook(magazine.id, look),
