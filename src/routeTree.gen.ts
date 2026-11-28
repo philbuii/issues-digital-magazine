@@ -19,6 +19,7 @@ import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AuthConfirmRouteImport } from './routes/auth/confirm'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
 import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
 import { Route as AppJoinCodeRouteImport } from './routes/_app/join/$code'
@@ -76,6 +77,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCoverIssueIdRoute = AppCoverIssueIdRouteImport.update({
   id: '/cover/$issueId',
   path: '/cover/$issueId',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
   '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/_app/join/$code': typeof AppJoinCodeRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/cover/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/cover/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/_app/cover/$issueId'
     | '/_app/editor/$spreadId'
     | '/_app/join/$code'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/confirm': {
+      id: '/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/cover/$issueId': {
@@ -406,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
