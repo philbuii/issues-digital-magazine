@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LOOK, LOOK_SETTINGS, parseLook } from './look'
+import { DEFAULT_LOOK, LOOK_GROUPS, LOOK_PRESETS, LOOK_SETTINGS, parseLook, sameLook } from './look'
 
 describe('parseLook', () => {
   it('falls back to the defaults', () => {
@@ -20,5 +20,21 @@ describe('parseLook', () => {
       expect(setting.default).toBeGreaterThanOrEqual(setting.min)
       expect(setting.default).toBeLessThanOrEqual(setting.max)
     }
+  })
+})
+
+describe('presets and groups', () => {
+  it('keeps every preset inside the ranges', () => {
+    for (const preset of LOOK_PRESETS) expect(parseLook(preset.look)).toEqual(preset.look)
+  })
+
+  it('shows every setting in exactly one group', () => {
+    const keys = LOOK_GROUPS.flatMap((group) => group.keys)
+    expect([...keys].sort()).toEqual(Object.keys(LOOK_SETTINGS).sort())
+  })
+
+  it('compares looks by value', () => {
+    expect(sameLook(DEFAULT_LOOK, { ...DEFAULT_LOOK })).toBe(true)
+    expect(sameLook(DEFAULT_LOOK, { ...DEFAULT_LOOK, sun: 1 })).toBe(false)
   })
 })

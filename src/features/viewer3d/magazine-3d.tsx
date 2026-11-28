@@ -320,11 +320,11 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
 function Table({ color, shadow }: { color: string; shadow: number }) {
   return (
     <>
-      <mesh position={[0, 0, -0.005]}>
+      <mesh position={[0, 0, -0.031]}>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
       </mesh>
-      <mesh position={[0, 0, -0.004]} receiveShadow>
+      <mesh position={[0, 0, -0.03]} receiveShadow>
         <planeGeometry args={[40, 40]} />
         <shadowMaterial opacity={shadow} />
       </mesh>

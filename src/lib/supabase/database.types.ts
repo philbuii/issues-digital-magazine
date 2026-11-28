@@ -42,6 +42,7 @@ export type Database = {
           owner_id: string
           visibility: Database['public']['Enums']['magazine_visibility']
           invite_code: string | null
+          reader_look: Json
           created_at: string
         }
         Insert: {
@@ -51,6 +52,7 @@ export type Database = {
           owner_id: string
           visibility?: Database['public']['Enums']['magazine_visibility']
           invite_code?: string | null
+          reader_look?: Json
           created_at?: string
         }
         Update: {
@@ -249,6 +251,7 @@ export type Database = {
       join_magazine: { Args: { p_code: string }; Returns: string }
       rotate_invite_code: { Args: { p_magazine_id: string }; Returns: string }
       leave_magazine: { Args: { p_magazine_id: string }; Returns: undefined }
+      set_magazine_look: { Args: { p_magazine_id: string; p_look: Json }; Returns: undefined }
       create_issue: { Args: { p_magazine_id: string }; Returns: string }
       issue_progress: {
         Args: { p_issue_id: string }

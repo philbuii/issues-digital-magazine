@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
 import { createIssue, issuesQuery, magazineKeys, magazineQuery } from '~/features/magazines/api'
 import { CurrentIssue } from '~/features/magazines/components/current-issue'
@@ -41,7 +41,14 @@ function MagazinePage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-4xl tracking-tight">{magazine.data.title}</h1>
         <p className="text-muted-foreground text-sm">
-          {magazine.data.type === 'solo' ? 'Solo magazine' : 'Group magazine'}
+          {magazine.data.type === 'solo' ? 'Solo magazine' : 'Group magazine'} ·{' '}
+          <Link
+            to="/look/$magazineId"
+            params={{ magazineId }}
+            className="hover:text-foreground underline"
+          >
+            Reader look
+          </Link>
         </p>
       </header>
 

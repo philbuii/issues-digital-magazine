@@ -14,6 +14,7 @@ import {
   type BookView,
 } from '~/features/viewer3d/book-view'
 import type { Magazine3DStage } from '~/features/viewer3d/magazine-3d'
+import { parseLook } from '~/features/viewer3d/look'
 import { setSoundEnabled, useSoundEnabled } from '~/features/viewer3d/paper-sound'
 import { useSinglePage } from '~/features/viewer3d/use-single-page'
 import { parseDesign } from '~/lib/design'
@@ -34,6 +35,8 @@ function ReaderPage() {
   const singlePage = useSinglePage()
   const sound = useSoundEnabled()
   const [stage, setStage] = useState<Magazine3DStage>('front')
+
+  const look = useMemo(() => parseLook(issue.data?.magazines?.reader_look), [issue.data])
 
   const leaves = useMemo(() => {
     if (!issue.data || !spreads.data) return []
@@ -139,6 +142,7 @@ function ReaderPage() {
                 quality="full"
                 sound={sound}
                 stage={stage}
+                look={look}
               />
             </Suspense>
           )}
