@@ -41,27 +41,25 @@ function MagazinePage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-4xl tracking-tight">{magazine.data.title}</h1>
         <p className="text-muted-foreground text-sm">
-          {magazine.data.type === 'solo' ? 'Solo magazine' : 'Group magazine'} ·{' '}
-          <Link
-            to="/look/$magazineId"
-            params={{ magazineId }}
-            className="hover:text-foreground underline"
-          >
-            Reader look
-          </Link>
+          {magazine.data.type === 'solo' ? 'Solo magazine' : 'Group magazine'}
         </p>
       </header>
 
       {draft ? (
         <CurrentIssue magazine={magazine.data} issue={draft} userId={user.id} />
       ) : (
-        isOwner && (
-          <div>
+        <div className="flex flex-wrap gap-2">
+          {isOwner && (
             <Button onClick={() => open.mutate()} disabled={open.isPending}>
               Open a new issue
             </Button>
-          </div>
-        )
+          )}
+          <Button asChild variant="outline">
+            <Link to="/look/$magazineId" params={{ magazineId }}>
+              Reader look
+            </Link>
+          </Button>
+        </div>
       )}
 
       <PublishedIssues issues={published} />
