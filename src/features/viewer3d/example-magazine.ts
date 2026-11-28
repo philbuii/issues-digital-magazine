@@ -77,6 +77,7 @@ const cover: Design = {
     picture('houses.jpg', PAGE, -71, 845, [1000, 1508]),
     text(842, 508, 564, '!ssues', 154, { fill: ORANGE, font: 'Poppins', angle: 270 }),
     text(844, 1175, 77, 'no. 1', 29, { fill: ORANGE, angle: 270 }),
+    picture('barcode.png', 1514, 1081, 145, [716, 428]),
     // Back cover (left page): a smaller photo on black.
     picture('neon.jpg', 194, 253, 466, [1000, 1508]),
   ],
