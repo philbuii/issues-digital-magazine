@@ -20,6 +20,7 @@ import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
+import { Route as AppDiscussionIssueIdRouteImport } from './routes/_app/discussion/$issueId'
 import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
 import { Route as AppJoinCodeRouteImport } from './routes/_app/join/$code'
 import { Route as AppMagazinesIndexRouteImport } from './routes/_app/magazines/index'
@@ -81,6 +82,11 @@ const AppCoverIssueIdRoute = AppCoverIssueIdRouteImport.update({
   path: '/cover/$issueId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDiscussionIssueIdRoute = AppDiscussionIssueIdRouteImport.update({
+  id: '/discussion/$issueId',
+  path: '/discussion/$issueId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEditorSpreadIdRoute = AppEditorSpreadIdRouteImport.update({
   id: '/editor/$spreadId',
   path: '/editor/$spreadId',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
+  '/_app/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/_app/join/$code': typeof AppJoinCodeRoute
   '/_app/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
+    | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
     | '/magazines/$magazineId'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/api/assets'
     | '/auth/callback'
     | '/cover/$issueId'
+    | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
     | '/magazines/$magazineId'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/api/assets'
     | '/auth/callback'
     | '/_app/cover/$issueId'
+    | '/_app/discussion/$issueId'
     | '/_app/editor/$spreadId'
     | '/_app/join/$code'
     | '/_app/magazines/$magazineId'
@@ -316,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCoverIssueIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/discussion/$issueId': {
+      id: '/_app/discussion/$issueId'
+      path: '/discussion/$issueId'
+      fullPath: '/discussion/$issueId'
+      preLoaderRoute: typeof AppDiscussionIssueIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/editor/$spreadId': {
       id: '/_app/editor/$spreadId'
       path: '/editor/$spreadId'
@@ -365,6 +384,7 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppCoverIssueIdRoute: typeof AppCoverIssueIdRoute
+  AppDiscussionIssueIdRoute: typeof AppDiscussionIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
   AppJoinCodeRoute: typeof AppJoinCodeRoute
   AppMagazinesMagazineIdRoute: typeof AppMagazinesMagazineIdRoute
@@ -376,6 +396,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppCoverIssueIdRoute: AppCoverIssueIdRoute,
+  AppDiscussionIssueIdRoute: AppDiscussionIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
   AppJoinCodeRoute: AppJoinCodeRoute,
   AppMagazinesMagazineIdRoute: AppMagazinesMagazineIdRoute,
