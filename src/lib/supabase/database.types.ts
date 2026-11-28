@@ -224,6 +224,88 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      issue_comments: {
+        Row: {
+          id: string
+          issue_id: string
+          parent_id: string | null
+          author_id: string | null
+          body: string | null
+          created_at: string
+          edited_at: string | null
+          deleted_at: string | null
+        }
+        Insert: {
+          issue_id: string
+          parent_id?: string | null
+          body: string
+        }
+        Update: {
+          body?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'issue_comments_issue_id_fkey'
+            columns: ['issue_id']
+            isOneToOne: false
+            referencedRelation: 'issues'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'issue_comments_parent_id_fkey'
+            columns: ['parent_id']
+            isOneToOne: false
+            referencedRelation: 'issue_comments'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'issue_comments_author_id_fkey'
+            columns: ['author_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      issue_comment_reactions: {
+        Row: {
+          comment_id: string
+          user_id: string
+          emoji: string
+          created_at: string
+        }
+        Insert: {
+          comment_id: string
+          emoji: string
+        }
+        Update: Record<string, never>
+        Relationships: [
+          {
+            foreignKeyName: 'issue_comment_reactions_comment_id_fkey'
+            columns: ['comment_id']
+            isOneToOne: false
+            referencedRelation: 'issue_comments'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'issue_comment_reactions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      issue_comment_reads: {
+        Row: {
+          issue_id: string
+          user_id: string
+          last_read_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
     }
     Views: {
       library_issues: {
@@ -287,6 +369,13 @@ export type Database = {
       publish_due_issues: { Args: Record<PropertyKey, never>; Returns: number }
       delete_my_account: { Args: { p_keep_published?: boolean }; Returns: string[] }
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_discuss_issue: { Args: { p_issue_id: string }; Returns: boolean }
+      delete_issue_comment: { Args: { p_comment_id: string }; Returns: undefined }
+      mark_issue_discussion_read: { Args: { p_issue_id: string }; Returns: undefined }
+      unread_comment_counts: {
+        Args: { p_magazine_id: string }
+        Returns: { issue_id: string; unread: number }[]
+      }
     }
     Enums: {
       magazine_type: 'group' | 'solo'

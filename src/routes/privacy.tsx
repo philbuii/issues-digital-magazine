@@ -40,7 +40,8 @@ function PrivacyPage() {
           </li>
           <li>
             <strong>Content:</strong> your magazines, memberships, designed double pages (with the
-            last 20 saved versions), titles, and uploaded images and fonts.
+            last 20 saved versions), titles, uploaded images and fonts, and the comments and emoji
+            reactions you write in an issue&apos;s discussion.
           </li>
           <li>
             <strong>Technical data:</strong> when you use the app, our hosting providers
@@ -94,6 +95,11 @@ function PrivacyPage() {
             Your name is visible to the other members of your magazines and appears next to your
             pages in the table of contents.
           </li>
+          <li>
+            Comments and reactions in an issue&apos;s discussion are visible to the members of that
+            magazine, with your name, also after the issue is published. They are never public, not
+            even for public magazines. The magazine&apos;s owner can delete comments.
+          </li>
         </ul>
       </section>
 
@@ -144,6 +150,10 @@ function PrivacyPage() {
           </li>
           <li>your uploaded images and fonts,</li>
           <li>
+            your comments and reactions (where others replied to a comment, only a &ldquo;Comment
+            deleted&rdquo; note stays, without text or name),
+          </li>
+          <li>
             magazines that only you belong to. Group magazines with other members pass to the member
             who joined first.
           </li>
@@ -152,10 +162,10 @@ function PrivacyPage() {
           When deleting, you can choose to keep your pages in published issues so that your
           friends&apos; magazines stay complete. These pages (only their latest version) and the
           images and fonts on them then stay visible to the issue&apos;s readers, with no link to
-          your account. Instead of your name they show &ldquo;Former member&rdquo;. Note that the
-          pages themselves may still contain personal content such as photos or texts about you. If
-          you later want them removed, email us at{' '}
-          <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.
+          your account. Your comments then also stay, without your name. Instead of your name they
+          show &ldquo;Former member&rdquo;. Note that the pages themselves may still contain
+          personal content such as photos or texts about you. If you later want them removed, email
+          us at <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.
         </p>
         <p>
           Backups and server logs at our service providers are overwritten automatically according

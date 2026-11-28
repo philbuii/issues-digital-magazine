@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
+import { unreadCountsQuery } from '~/features/discussion/api'
+import { IssueDiscussion } from '~/features/discussion/components/issue-discussion'
 import { createIssue, issuesQuery, magazineKeys, magazineQuery } from '~/features/magazines/api'
 import { CurrentIssue } from '~/features/magazines/components/current-issue'
 import { MembersPanel } from '~/features/magazines/components/members-panel'
@@ -16,6 +18,8 @@ function MagazinePage() {
   const queryClient = useQueryClient()
   const magazine = useQuery(magazineQuery(magazineId))
   const issues = useQuery(issuesQuery(magazineId))
+  const isGroup = magazine.data?.type === 'group'
+  const unread = useQuery({ ...unreadCountsQuery(magazineId), enabled: isGroup })
   const open = useMutation({
     mutationFn: () => createIssue(magazineId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: magazineKeys.issues(magazineId) }),
@@ -62,7 +66,11 @@ function MagazinePage() {
         </div>
       )}
 
-      <PublishedIssues issues={published} />
+      {draft && isGroup && (
+        <IssueDiscussion issueId={draft.id} userId={user.id} isOwner={isOwner} />
+      )}
+
+      <PublishedIssues issues={published} unread={isGroup ? unread.data : undefined} />
       {magazine.data.type === 'group' && <MembersPanel magazine={magazine.data} userId={user.id} />}
     </main>
   )

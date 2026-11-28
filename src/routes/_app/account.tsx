@@ -79,9 +79,9 @@ function AccountPage() {
         <h2 className="text-lg font-semibold">Delete account</h2>
         <p className="text-muted-foreground text-sm">
           This deletes your account, all your double pages (also in published issues, unless you
-          choose to keep them without your name), your uploads and magazines only you belong to.
-          Group magazines with other members pass to the member who joined first. This cannot be
-          undone. See the{' '}
+          choose to keep them without your name), your uploads, your comments and magazines only you
+          belong to. Group magazines with other members pass to the member who joined first. This
+          cannot be undone. See the{' '}
           <Link to="/privacy" className="underline">
             privacy policy
           </Link>{' '}
@@ -131,8 +131,9 @@ function AccountPage() {
               <span>
                 Keep my pages in published issues, without my name
                 <span className="text-muted-foreground block text-xs">
-                  Your friends keep their magazines complete. Your pages and the images on them stay
-                  in the issue, listed as &ldquo;Former member&rdquo;. Everything else is deleted.
+                  Your friends keep their magazines complete. Your pages, the images on them and
+                  your comments stay, listed as &ldquo;Former member&rdquo;. Everything else is
+                  deleted.
                 </span>
               </span>
             </label>
