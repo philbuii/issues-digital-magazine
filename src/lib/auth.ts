@@ -42,3 +42,22 @@ export function safeRedirectPath(value: unknown): string {
   }
   return value
 }
+
+/**
+ * Email templates pass Supabase's `{{ .RedirectTo }}` along as `next`. That is a full URL,
+ * usually our own `/auth/callback?redirect=/somewhere`. Turn it into a safe in-app path.
+ */
+export function pathFromEmailRedirect(next: unknown, origin: string): string {
+  if (typeof next !== 'string' || next === '') return safeRedirectPath(undefined)
+  let url: URL
+  try {
+    url = new URL(next, origin)
+  } catch {
+    return safeRedirectPath(undefined)
+  }
+  if (url.origin !== origin) return safeRedirectPath(undefined)
+  if (url.pathname === '/auth/callback' || url.pathname === '/') {
+    return safeRedirectPath(url.searchParams.get('redirect') ?? undefined)
+  }
+  return safeRedirectPath(url.pathname + url.search)
+}

@@ -1,0 +1,37 @@
+<!-- Subject: Confirm your Issues account -->
+<!-- Paste into Supabase: Authentication → Emails → Templates → "Confirm signup". -->
+<!doctype html>
+<html lang="en">
+  <body
+    style="
+      margin: 0;
+      padding: 24px;
+      font-family: Helvetica, Arial, sans-serif;
+      color: #111;
+      line-height: 1.5;
+    "
+  >
+    <p style="font-size: 20px; font-weight: bold; margin: 0 0 16px">Issues</p>
+    <p style="margin: 0 0 16px">
+      Welcome to Issues! Please confirm your email address to finish creating your account.
+    </p>
+    <p style="margin: 0 0 24px">
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next={{ .RedirectTo }}"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          background: #111;
+          color: #fff;
+          text-decoration: none;
+          border-radius: 6px;
+        "
+        >Confirm email</a
+      >
+    </p>
+    <p style="margin: 0 0 8px; font-size: 13px; color: #555">
+      If you didn't sign up for Issues, you can ignore this email.
+    </p>
+    <p style="margin: 0; font-size: 13px; color: #555">Issues · issuesmag.app</p>
+  </body>
+</html>
