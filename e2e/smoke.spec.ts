@@ -34,3 +34,18 @@ test('legal pages render and are linked from the sign-in page', async ({ page })
   await expect(page.getByText('Supabase', { exact: false }).first()).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('landing page demo lets visitors edit the example issue', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto('/')
+  const demo = page.getByRole('region', { name: 'Try the editor' })
+  await demo.scrollIntoViewIfNeeded()
+  await demo.getByLabel('Title', { exact: true }).fill('Hello')
+  await demo.getByRole('button', { name: 'Anton' }).click()
+  await expect(demo.getByRole('button', { name: 'Anton' })).toHaveAttribute('aria-pressed', 'true')
+  await demo.getByRole('button', { name: 'Start over' }).click()
+  await expect(demo.getByLabel('Title', { exact: true })).toHaveValue('!ssues')
+  expect(errors).toEqual([])
+})
