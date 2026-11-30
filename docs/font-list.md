@@ -18,28 +18,36 @@ Quellen: Geist aus dem npm-Paket `geist` 1.9.2 (Vercel), alle anderen aus Google
 
 ## Sans
 
-| Font              | Schnitte             | Status                              |
-| ----------------- | -------------------- | ----------------------------------- |
-| Geist             | 100–900, mit Kursiv  | ✅                                  |
-| Inter             | 100–900, mit Kursiv  | 🔧                                  |
-| Roboto            | 100–900, mit Kursiv  | 🔧                                  |
-| Noto Sans         | 100–900, mit Kursiv  | 🔧                                  |
-| Noto Sans Display | 100–900, mit Kursiv  | 🔧                                  |
-| Smooch Sans       | 100–900, kein Kursiv | 🔧                                  |
-| M PLUS U          | 100–900, kein Kursiv | 🔧 große Datei (japanische Zeichen) |
+| Font                                   | Schnitte             | Status                                        |
+| -------------------------------------- | -------------------- | --------------------------------------------- |
+| Geist                                  | 100–900, mit Kursiv  | ✅                                            |
+| Inter                                  | 100–900, mit Kursiv  | 🔧                                            |
+| Roboto                                 | 100–900, mit Kursiv  | 🔧                                            |
+| Noto Sans                              | 100–900, mit Kursiv  | 🔧                                            |
+| Noto Sans Display                      | 100–900, mit Kursiv  | 🔧                                            |
+| Smooch Sans                            | 100–900, kein Kursiv | 🔧                                            |
+| M PLUS U                               | 100–900, kein Kursiv | 🔧 große Datei (japanische Zeichen)           |
+| Noto Sans JP (Japanisch)               | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Sans KR (Koreanisch)              | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Sans SC (Chinesisch vereinfacht)  | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Sans TC (Chinesisch traditionell) | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen |
 
 ## Serif
 
-| Font                 | Schnitte              | Status                     |
-| -------------------- | --------------------- | -------------------------- |
-| Geist Serif          | Regular               | ⚠️ kein echtes Bold/Kursiv |
-| Geist Serif Heart    | Regular               | ⚠️ kein echtes Bold/Kursiv |
-| Geist Serif Square   | Regular               | ⚠️ kein echtes Bold/Kursiv |
-| Geist Serif Triangle | Regular               | ⚠️ kein echtes Bold/Kursiv |
-| Instrument Serif     | Regular + Kursiv      | ⚠️ kein echtes Bold        |
-| Old Standard TT      | Regular, Kursiv, Bold | ✅                         |
-| Noto Serif           | 100–900, mit Kursiv   | 🔧                         |
-| Noto Serif Display   | 100–900, mit Kursiv   | 🔧                         |
+| Font                                    | Schnitte              | Status                                        |
+| --------------------------------------- | --------------------- | --------------------------------------------- |
+| Geist Serif                             | Regular               | ⚠️ kein echtes Bold/Kursiv                    |
+| Geist Serif Heart                       | Regular               | ⚠️ kein echtes Bold/Kursiv                    |
+| Geist Serif Square                      | Regular               | ⚠️ kein echtes Bold/Kursiv                    |
+| Geist Serif Triangle                    | Regular               | ⚠️ kein echtes Bold/Kursiv                    |
+| Instrument Serif                        | Regular + Kursiv      | ⚠️ kein echtes Bold                           |
+| Old Standard TT                         | Regular, Kursiv, Bold | ✅                                            |
+| Noto Serif                              | 100–900, mit Kursiv   | 🔧                                            |
+| Noto Serif Display                      | 100–900, mit Kursiv   | 🔧                                            |
+| Noto Serif JP (Japanisch)               | 200–900, kein Kursiv  | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Serif KR (Koreanisch)              | 200–900, kein Kursiv  | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Serif SC (Chinesisch vereinfacht)  | 200–900, kein Kursiv  | 🔧 CJK, große Datei, wird in Häppchen geladen |
+| Noto Serif TC (Chinesisch traditionell) | 200–900, kein Kursiv  | 🔧 CJK, große Datei, wird in Häppchen geladen |
 
 ## Display
 
@@ -94,4 +102,4 @@ Kostenlose OFL-Fonts, die ähnlich wirken wie die bekannten Pangram-Schriften:
 
 ---
 
-Anzahl: 34 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
+Anzahl: 42 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
