@@ -18,8 +18,17 @@ test('sign-in page renders', async ({ page }) => {
 
   await page.goto('/login')
   await expect(page.getByLabel('Email')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Forgot password?' })).toBeVisible()
+  // Invite-only for now: no open sign-up and no Google/Apple buttons.
+  await expect(page.getByRole('tab', { name: 'Sign up' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Continue with/ })).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('home page offers an invite request', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Request an invite' })).toBeVisible()
+  await expect(page.getByLabel('Name')).toBeVisible()
 })
 
 test('legal pages render and are linked from the sign-in page', async ({ page }) => {

@@ -14,7 +14,7 @@ export const OPERATOR = {
 } as const
 
 /** Date the privacy policy was last changed. Update it with every change to the text. */
-export const PRIVACY_POLICY_DATE = '28 November 2026'
+export const PRIVACY_POLICY_DATE = '30 November 2026'
 
 /** True while the operator details still contain placeholders. */
 export function hasPlaceholders(operator: Readonly<Record<string, string>> = OPERATOR): boolean {

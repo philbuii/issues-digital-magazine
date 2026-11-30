@@ -53,6 +53,12 @@ function AppLayout() {
           >
             Library
           </Link>
+          <Link
+            to="/invites"
+            className="text-muted-foreground hover:text-foreground data-[status=active]:text-foreground text-sm"
+          >
+            Invite friends
+          </Link>
         </nav>
         <div className="flex items-center gap-3 text-sm">
           <LegalLinks className="hidden sm:flex" />

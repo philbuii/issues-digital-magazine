@@ -35,8 +35,15 @@ function PrivacyPage() {
         <ul>
           <li>
             <strong>Account:</strong> email address, name, password (stored only as a secure hash)
-            and, if you sign in with Google or Apple, the details you share there (email address,
-            name, possibly a profile picture).
+            and the invite you signed up with.
+          </li>
+          <li>
+            <strong>Invite requests:</strong> if you ask for an invite on the start page, your name,
+            email address and optional message.
+          </li>
+          <li>
+            <strong>Invites you create:</strong> the link, the note you add (for example who it is
+            for) and how often it was used.
           </li>
           <li>
             <strong>Content:</strong> your magazines, memberships, designed double pages (with the
@@ -62,7 +69,10 @@ function PrivacyPage() {
             Technical data and server logs: for secure and stable operation, Art. 6(1)(f) GDPR
             (legitimate interest).
           </li>
-          <li>Sign-in with Google or Apple: only if you choose it, Art. 6(1)(b) GDPR.</li>
+          <li>
+            Invite requests: to answer your request, Art. 6(1)(b) GDPR (steps before a contract at
+            your request).
+          </li>
         </ul>
       </section>
 
@@ -120,18 +130,14 @@ function PrivacyPage() {
             through Cloudflare&apos;s global network.
           </li>
           <li>
-            <strong>Resend</strong> (USA): sending the sign-in emails, via servers in Ireland.
+            <strong>Resend</strong> (USA): sending the sign-in emails and invite emails, via servers
+            in Ireland.
           </li>
         </ul>
         <p>
           Because these companies are based in the USA, access from the USA cannot be ruled out.
           Transfers are based on the EU-US Data Privacy Framework or the European Commission&apos;s
           Standard Contractual Clauses (Art. 45, 46 GDPR).
-        </p>
-        <p>
-          If you sign in with Google or Apple, Google Ireland Limited or Apple Distribution
-          International Ltd. (both Ireland) are responsible for their part of the sign-in; their own
-          privacy policies apply.
         </p>
       </section>
 
@@ -149,6 +155,7 @@ function PrivacyPage() {
             table of contents),
           </li>
           <li>your uploaded images and fonts,</li>
+          <li>the invite links you created,</li>
           <li>
             your comments and reactions (where others replied to a comment, only a &ldquo;Comment
             deleted&rdquo; note stays, without text or name),
@@ -166,6 +173,11 @@ function PrivacyPage() {
           show &ldquo;Former member&rdquo;. Note that the pages themselves may still contain
           personal content such as photos or texts about you. If you later want them removed, email
           us at <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.
+        </p>
+        <p>
+          Invite requests are deleted as soon as they are answered. If yours is accepted, only your
+          name stays as the note of the invite link we send you. Invite links you created are
+          deleted with your account.
         </p>
         <p>
           Backups and server logs at our service providers are overwritten automatically according
