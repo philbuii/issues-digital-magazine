@@ -1,7 +1,9 @@
-# Font-Liste für den Editor (in Arbeit)
+# Font-Liste für den Editor
 
-Philips kuratierte Font-Auswahl für den Magazin-Editor. Wird nach und nach ergänzt und
-ersetzt danach die Liste in `src/lib/fonts.ts`.
+Philips kuratierte Font-Auswahl für den Magazin-Editor. Umgesetzt in `src/lib/fonts.ts`
+(`FONTS`); neue Fonts dort und hier eintragen, dann `npm run fonts:fetch`. Fonts der
+ersten Editor-Liste sind dort als `retired` markiert: nicht mehr in der Auswahl, aber
+weiter ladbar für Seiten, die sie schon benutzen.
 
 Anforderungen an jeden Font:
 
