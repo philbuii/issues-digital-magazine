@@ -14,28 +14,36 @@ beim Einbau selbst (mit fontTools, die OFL erlaubt das), ⚠️ Einschränkung, 
 Philips Entscheidung
 
 Quellen: Geist aus dem npm-Paket `geist` 1.9.2 (Vercel), alle anderen aus Google Fonts
-(`github.com/google/fonts`). Alle Fonts unten stehen unter der SIL Open Font License 1.1.
+(`github.com/google/fonts`). Alle Fonts unten stehen unter der SIL Open Font License 1.1, außer Ubuntu (Ubuntu Font Licence 1.0).
 
 ## Sans
 
-| Font                                   | Schnitte             | Status                                                                          |
-| -------------------------------------- | -------------------- | ------------------------------------------------------------------------------- |
-| Geist                                  | 100–900, mit Kursiv  | ✅                                                                              |
-| Inter                                  | 100–900, mit Kursiv  | 🔧                                                                              |
-| Roboto                                 | 100–900, mit Kursiv  | 🔧                                                                              |
-| Noto Sans                              | 100–900, mit Kursiv  | 🔧                                                                              |
-| Noto Sans Display                      | 100–900, mit Kursiv  | 🔧                                                                              |
-| Smooch Sans                            | 100–900, kein Kursiv | 🔧                                                                              |
-| M PLUS U                               | 100–900, kein Kursiv | 🔧 große Datei (japanische Zeichen)                                             |
-| Google Sans Flex                       | 100–900, kein Kursiv | 🔧 Flex-Font: Breite/Rundung etc. sind im Druck nur als feste Varianten möglich |
-| Roboto Flex                            | 100–900, kein Kursiv | 🔧 Flex-Font: Breite/Rundung etc. sind im Druck nur als feste Varianten möglich |
-| Onest                                  | 100–900, kein Kursiv | 🔧                                                                              |
-| Hanken Grotesk                         | 100–900, mit Kursiv  | 🔧                                                                              |
-| Oxygen                                 | Light, Regular, Bold | ✅                                                                              |
-| Noto Sans JP (Japanisch)               | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen                                   |
-| Noto Sans KR (Koreanisch)              | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen                                   |
-| Noto Sans SC (Chinesisch vereinfacht)  | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen                                   |
-| Noto Sans TC (Chinesisch traditionell) | 100–900, kein Kursiv | 🔧 CJK, große Datei, wird in Häppchen geladen                                   |
+| Font                                   | Schnitte                                 | Status                                                                                  |
+| -------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| Geist                                  | 100–900, mit Kursiv                      | ✅                                                                                      |
+| Inter                                  | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Roboto                                 | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Noto Sans                              | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Noto Sans Display                      | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Smooch Sans                            | 100–900, kein Kursiv                     | 🔧                                                                                      |
+| M PLUS U                               | 100–900, kein Kursiv                     | 🔧 große Datei (japanische Zeichen)                                                     |
+| Google Sans Flex                       | 100–900, kein Kursiv                     | 🔧 Flex-Font: Breite/Rundung etc. sind im Druck nur als feste Varianten möglich         |
+| Roboto Flex                            | 100–900, kein Kursiv                     | 🔧 Flex-Font: Breite/Rundung etc. sind im Druck nur als feste Varianten möglich         |
+| Onest                                  | 100–900, kein Kursiv                     | 🔧                                                                                      |
+| Hanken Grotesk                         | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Oxygen                                 | Light, Regular, Bold                     | ✅                                                                                      |
+| Montserrat                             | 100–900, mit Kursiv                      | 🔧                                                                                      |
+| Nunito                                 | 200–1000, mit Kursiv                     | 🔧                                                                                      |
+| Rubik                                  | 300–900, mit Kursiv                      | 🔧                                                                                      |
+| Plus Jakarta Sans                      | 200–800, mit Kursiv                      | 🔧                                                                                      |
+| Ubuntu                                 | Light, Regular, Medium, Bold, mit Kursiv | ✅ Ubuntu Font Licence statt OFL, erlaubt ebenfalls kommerzielle Nutzung und Einbettung |
+| Mulish                                 | 200–1000, mit Kursiv                     | 🔧                                                                                      |
+| Saira                                  | 100–900, mit Kursiv                      | 🔧 (auch schmal/breit möglich)                                                          |
+| Be Vietnam Pro                         | 100–900, mit Kursiv                      | ✅                                                                                      |
+| Noto Sans JP (Japanisch)               | 100–900, kein Kursiv                     | 🔧 CJK, große Datei, wird in Häppchen geladen                                           |
+| Noto Sans KR (Koreanisch)              | 100–900, kein Kursiv                     | 🔧 CJK, große Datei, wird in Häppchen geladen                                           |
+| Noto Sans SC (Chinesisch vereinfacht)  | 100–900, kein Kursiv                     | 🔧 CJK, große Datei, wird in Häppchen geladen                                           |
+| Noto Sans TC (Chinesisch traditionell) | 100–900, kein Kursiv                     | 🔧 CJK, große Datei, wird in Häppchen geladen                                           |
 
 ## Serif
 
@@ -83,13 +91,14 @@ _noch leer_
 
 ## Mono
 
-| Font           | Schnitte                  | Status |
-| -------------- | ------------------------- | ------ |
-| Geist Mono     | 100–900, mit Kursiv       | ✅     |
-| DM Mono        | 300, 400, 500, mit Kursiv | ✅     |
-| Space Mono     | Regular, Bold, mit Kursiv | ✅     |
-| Roboto Mono    | 100–700, mit Kursiv       | 🔧     |
-| Noto Sans Mono | 100–900, kein Kursiv      | 🔧     |
+| Font            | Schnitte                  | Status |
+| --------------- | ------------------------- | ------ |
+| Geist Mono      | 100–900, mit Kursiv       | ✅     |
+| DM Mono         | 300, 400, 500, mit Kursiv | ✅     |
+| Space Mono      | Regular, Bold, mit Kursiv | ✅     |
+| Source Code Pro | 200–900, mit Kursiv       | 🔧     |
+| Roboto Mono     | 100–700, mit Kursiv       | 🔧     |
+| Noto Sans Mono  | 100–900, kein Kursiv      | 🔧     |
 
 ## Pangram-Pangram-Alternativen (❓ Auswahl offen)
 
@@ -110,4 +119,4 @@ Kostenlose OFL-Fonts, die ähnlich wirken wie die bekannten Pangram-Schriften:
 
 ---
 
-Anzahl: 50 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
+Anzahl: 59 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
