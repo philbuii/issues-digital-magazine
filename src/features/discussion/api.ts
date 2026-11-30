@@ -26,7 +26,7 @@ export function commentsQuery(issueId: string) {
         await db()
           .from('issue_comments')
           .select(
-            'id, parent_id, author_id, body, created_at, edited_at, deleted_at, profiles(display_name), issue_comment_reactions(emoji, user_id)',
+            'id, parent_id, author_id, body, created_at, edited_at, deleted_at, profiles!issue_comments_author_id_fkey(display_name), issue_comment_reactions(emoji, user_id)',
           )
           .eq('issue_id', issueId)
           .order('created_at'),
