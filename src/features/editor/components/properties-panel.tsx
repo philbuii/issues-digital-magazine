@@ -1,12 +1,12 @@
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
-import { GOOGLE_FONTS, SYSTEM_FONTS, type FontFamily } from '~/lib/fonts'
+import { PICKER_FONTS, type FontCategory } from '~/lib/fonts'
 import type { SelectionChanges } from '../controller'
 import { useEditorStore, type SelectionInfo } from '../store'
 import { useEditorController } from './editor-context'
 import { Field, smallInput } from './field'
 
-const CATEGORY_LABELS: Record<FontFamily['category'], string> = {
+const CATEGORY_LABELS: Record<FontCategory, string> = {
   sans: 'Sans serif',
   serif: 'Serif',
   display: 'Display',
@@ -77,31 +77,32 @@ export function PropertiesPanel() {
 type FieldsProps = { selection: SelectionInfo; update: (changes: SelectionChanges) => void }
 
 function TextFields({ selection, update }: FieldsProps) {
-  const categories = Object.keys(CATEGORY_LABELS) as FontFamily['category'][]
+  const categories = Object.keys(CATEGORY_LABELS) as FontCategory[]
+  const current = selection.fontFamily
+  // A font no longer offered (or a system font) still shows as the current choice.
+  const offered = PICKER_FONTS.some((font) => font.family === current)
   return (
     <>
       <Field label="Font">
         <select
           className={`${smallInput} w-36`}
-          value={selection.fontFamily}
+          value={current}
           onChange={(e) => update({ fontFamily: e.target.value })}
         >
-          {categories.map((category) => (
-            <optgroup key={category} label={CATEGORY_LABELS[category]}>
-              {GOOGLE_FONTS.filter((f) => f.category === category).map((font) => (
-                <option key={font.family} value={font.family}>
-                  {font.family}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-          <optgroup label="System">
-            {SYSTEM_FONTS.map((family) => (
-              <option key={family} value={family}>
-                {family}
-              </option>
-            ))}
-          </optgroup>
+          {current && !offered && <option value={current}>{current}</option>}
+          {categories.map((category) => {
+            const fonts = PICKER_FONTS.filter((f) => f.category === category)
+            if (fonts.length === 0) return null
+            return (
+              <optgroup key={category} label={CATEGORY_LABELS[category]}>
+                {fonts.map((font) => (
+                  <option key={font.family} value={font.family}>
+                    {font.family}
+                  </option>
+                ))}
+              </optgroup>
+            )
+          })}
         </select>
       </Field>
       <Field label="Size">
