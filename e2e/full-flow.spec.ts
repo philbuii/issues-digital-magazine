@@ -5,10 +5,13 @@ import { expect, test, type Browser } from '@playwright/test'
  * Needs a real Supabase (local is easiest), so it only runs when E2E_FULL_FLOW=1:
  *
  *   npx supabase start                  # local Supabase, applies supabase/migrations
- *   # put its API URL and publishable key in .env.local, then:
- *   E2E_FULL_FLOW=1 npm run test:e2e -- full-flow
+ *   # put its API URL and publishable key in .env.local. Sign-up is invite-only, so create
+ *   # an invite anyone can use (SQL editor of the local project):
+ *   #   insert into public.signup_invites (code, max_uses) values ('e2e-invite', null);
+ *   E2E_FULL_FLOW=1 E2E_INVITE_CODE=e2e-invite npm run test:e2e -- full-flow
  */
 test.skip(!process.env.E2E_FULL_FLOW, 'Set E2E_FULL_FLOW=1 with a Supabase project to run')
+const INVITE_CODE = process.env.E2E_INVITE_CODE ?? 'e2e-invite'
 test.setTimeout(120_000)
 
 // A 2 × 2 PNG, enough to exercise the upload path.
@@ -28,8 +31,7 @@ async function signUp(browser: Browser, name: string) {
       errors.push(`request to Google: ${request.url()}`)
     }
   })
-  await page.goto('/login')
-  await page.getByRole('tab', { name: 'Sign up' }).click()
+  await page.goto(`/invite/${INVITE_CODE}`)
   await page.getByLabel('Name').fill(name)
   await page.getByLabel('Email').fill(`${name.toLowerCase()}-${Date.now()}@example.com`)
   await page.getByLabel('Password').fill('password-123')

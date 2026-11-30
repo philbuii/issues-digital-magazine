@@ -86,3 +86,15 @@ Members must never be able to read another member's spreads before the issue is 
 `supabase/tests/discussion.test.sql` checks comments, replies, reactions and unread counts.
 `supabase/tests/run.sh` applies all migrations to a fresh database (with a small stand-in for
 Supabase's `auth` schema, `supabase-stub.sql`) and runs the tests. CI runs it on every PR.
+
+## Invite-only sign-up (20261130120000_invite_only_signup.sql)
+
+- New accounts need an invite code in their sign-up metadata (`invite_code`). The
+  `hook_before_user_created` auth hook checks it and refuses everything else, including new
+  Google/Apple accounts. It must be enabled in the dashboard (README, Supabase step 7).
+- Valid codes: `signup_invites` that are not revoked, expired or used up, and the invite
+  links of group magazines owned by an admin (`app_admins`).
+- Every member can have 3 single-use invites (30 days) at a time; used ones keep counting,
+  revoked or expired unused ones don't (`member_invite_limit()`). Admins have no limit.
+- `invite_requests` holds requests from the start page until an admin accepts (creates a
+  single-use invite) or declines; both delete the request.
