@@ -19,10 +19,12 @@ import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AuthConfirmRouteImport } from './routes/auth/confirm'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
 import { Route as AppDiscussionIssueIdRouteImport } from './routes/_app/discussion/$issueId'
 import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
 import { Route as AppJoinCodeRouteImport } from './routes/_app/join/$code'
+import { Route as AppLookMagazineIdRouteImport } from './routes/_app/look/$magazineId'
 import { Route as AppMagazinesIndexRouteImport } from './routes/_app/magazines/index'
 import { Route as AppMagazinesMagazineIdRouteImport } from './routes/_app/magazines/$magazineId'
 import { Route as AppReadIssueIdRouteImport } from './routes/_app/read/$issueId'
@@ -77,6 +79,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCoverIssueIdRoute = AppCoverIssueIdRouteImport.update({
   id: '/cover/$issueId',
   path: '/cover/$issueId',
@@ -95,6 +102,11 @@ const AppEditorSpreadIdRoute = AppEditorSpreadIdRouteImport.update({
 const AppJoinCodeRoute = AppJoinCodeRouteImport.update({
   id: '/join/$code',
   path: '/join/$code',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLookMagazineIdRoute = AppLookMagazineIdRouteImport.update({
+  id: '/look/$magazineId',
+  path: '/look/$magazineId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMagazinesIndexRoute = AppMagazinesIndexRouteImport.update({
@@ -128,10 +140,12 @@ export interface FileRoutesByFullPath {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/look/$magazineId': typeof AppLookMagazineIdRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/read/$issueId': typeof AppReadIssueIdRoute
   '/magazines/': typeof AppMagazinesIndexRoute
@@ -147,10 +161,12 @@ export interface FileRoutesByTo {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/look/$magazineId': typeof AppLookMagazineIdRoute
   '/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/read/$issueId': typeof AppReadIssueIdRoute
   '/magazines': typeof AppMagazinesIndexRoute
@@ -168,10 +184,12 @@ export interface FileRoutesById {
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
   '/_app/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
   '/_app/join/$code': typeof AppJoinCodeRoute
+  '/_app/look/$magazineId': typeof AppLookMagazineIdRoute
   '/_app/magazines/$magazineId': typeof AppMagazinesMagazineIdRoute
   '/_app/read/$issueId': typeof AppReadIssueIdRoute
   '/_app/magazines/': typeof AppMagazinesIndexRoute
@@ -189,10 +207,12 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/cover/$issueId'
     | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
+    | '/look/$magazineId'
     | '/magazines/$magazineId'
     | '/read/$issueId'
     | '/magazines/'
@@ -208,10 +228,12 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/cover/$issueId'
     | '/discussion/$issueId'
     | '/editor/$spreadId'
     | '/join/$code'
+    | '/look/$magazineId'
     | '/magazines/$magazineId'
     | '/read/$issueId'
     | '/magazines'
@@ -228,10 +250,12 @@ export interface FileRouteTypes {
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
+    | '/auth/confirm'
     | '/_app/cover/$issueId'
     | '/_app/discussion/$issueId'
     | '/_app/editor/$spreadId'
     | '/_app/join/$code'
+    | '/_app/look/$magazineId'
     | '/_app/magazines/$magazineId'
     | '/_app/read/$issueId'
     | '/_app/magazines/'
@@ -247,6 +271,7 @@ export interface RootRouteChildren {
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -321,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/confirm': {
+      id: '/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/cover/$issueId': {
       id: '/_app/cover/$issueId'
       path: '/cover/$issueId'
@@ -347,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/join/$code'
       fullPath: '/join/$code'
       preLoaderRoute: typeof AppJoinCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/look/$magazineId': {
+      id: '/_app/look/$magazineId'
+      path: '/look/$magazineId'
+      fullPath: '/look/$magazineId'
+      preLoaderRoute: typeof AppLookMagazineIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/magazines/': {
@@ -387,6 +426,7 @@ interface AppRouteChildren {
   AppDiscussionIssueIdRoute: typeof AppDiscussionIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
   AppJoinCodeRoute: typeof AppJoinCodeRoute
+  AppLookMagazineIdRoute: typeof AppLookMagazineIdRoute
   AppMagazinesMagazineIdRoute: typeof AppMagazinesMagazineIdRoute
   AppReadIssueIdRoute: typeof AppReadIssueIdRoute
   AppMagazinesIndexRoute: typeof AppMagazinesIndexRoute
@@ -399,6 +439,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDiscussionIssueIdRoute: AppDiscussionIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
   AppJoinCodeRoute: AppJoinCodeRoute,
+  AppLookMagazineIdRoute: AppLookMagazineIdRoute,
   AppMagazinesMagazineIdRoute: AppMagazinesMagazineIdRoute,
   AppReadIssueIdRoute: AppReadIssueIdRoute,
   AppMagazinesIndexRoute: AppMagazinesIndexRoute,
@@ -427,6 +468,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { parseDesign, type Design } from '~/lib/design'
 import { buildLeaves } from '~/features/viewer3d/book-layout'
+import type { BookView } from '~/features/viewer3d/book-view'
 import { useEditorStore } from '../store'
 
 const Magazine3D = lazy(() => import('~/features/viewer3d/magazine-3d'))
@@ -11,7 +12,7 @@ const PREVIEW_DELAY_MS = 800
 export function SpreadPreview({ kind }: { kind: 'spread' | 'cover' }) {
   const revision = useEditorStore((s) => s.revision)
   const [shown, setShown] = useState<{ revision: number; design: Design } | null>(null)
-  const [flipped, setFlipped] = useState(kind === 'cover' ? 0 : 1)
+  const [view, setView] = useState<BookView>({ flipped: kind === 'cover' ? 0 : 1, side: 'left' })
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -33,11 +34,11 @@ export function SpreadPreview({ kind }: { kind: 'spread' | 'cover' }) {
       <div className="bg-muted aspect-[4/3] w-full overflow-hidden rounded-md">
         {leaves.length > 0 && (
           <Suspense fallback={null}>
-            <Magazine3D leaves={leaves} flipped={flipped} onFlip={setFlipped} quality="preview" />
+            <Magazine3D leaves={leaves} view={view} onViewChange={setView} quality="preview" />
           </Suspense>
         )}
       </div>
-      <p className="text-muted-foreground text-xs">Click the preview to turn the page.</p>
+      <p className="text-muted-foreground text-xs">Click or drag to turn the page.</p>
     </section>
   )
 }

@@ -30,6 +30,9 @@
   --border: oklch(0.923 0.003 48.717);
   --input: oklch(0.923 0.003 48.717);
   --ring: oklch(0.709 0.01 56.259);
+  /* 3D magazine: paper color of blank pages and page edges. */
+  --magazine-paper: oklch(0.975 0.006 85);
+  --magazine-table: oklch(0.86 0.012 75);
 }
 
 @theme inline {
