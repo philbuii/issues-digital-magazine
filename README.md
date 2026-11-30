@@ -95,12 +95,24 @@ These steps need your own accounts, so they are not automated. No secrets go in 
      `http://localhost:3000/**`.
 5. **Authentication → Sign In / Providers:**
    - Email is on by default (password and magic link both use it). "Confirm email" can stay on.
-   - Google: create an OAuth client in Google Cloud (type "Web application") with the
-     redirect URI Supabase shows, then paste client ID and secret into Supabase.
-   - Apple: needs an Apple Developer account (99 $/year): a Services ID, a key and the
-     redirect URI from Supabase. Until then the "Continue with Apple" button shows an error.
+     Keep "Allow new users to sign up" **on**: the invite check below decides who may.
+   - Google and Apple sign-in are switched off in the app for now (`SOCIAL_PROVIDERS` in
+     `src/routes/login.tsx`). To bring one back: Google needs an OAuth client in Google Cloud
+     (type "Web application") with the redirect URI Supabase shows; Apple needs an Apple
+     Developer account (99 $/year), a Services ID and a key. Update `/privacy` too.
 6. Supabase's built-in email sender is rate-limited (a few mails per hour). Before inviting
    friends, add an SMTP provider under **Authentication → Emails → SMTP Settings**.
+7. **Invite-only sign-up** (`20261130120000_invite_only_signup.sql`):
+   - **Authentication → Auth Hooks → Add hook → "Before User Created"**, type **Postgres**,
+     schema `public`, function `hook_before_user_created`. Without this hook anyone can sign up.
+   - Make yourself admin once in the **SQL Editor**:
+     `insert into public.app_admins (user_id) select id from auth.users where email = '<your email>';`
+   - Copy `supabase/templates/reset-password.html` into **Emails → Templates → Reset password**.
+   - For invite emails (to friends whose request you accept, and to you for each new request)
+     the Worker needs a Resend API key: in Resend, **API Keys → Create** with "Sending access"
+     for `issuesmag.app`. Put it in Infisical `prod` as `RESEND_API_KEY`, plus
+     `INVITE_NOTIFY_EMAIL` (where request notifications go). Locally, `.dev.vars` works too.
+     Without them everything still works; the app then shows you the link to send yourself.
 
 ### 2. Cloudflare R2 (images and fonts)
 
@@ -129,7 +141,7 @@ These steps need your own accounts, so they are not automated. No secrets go in 
    them needs the variables set on it (or `?patch_existing_previews=true` via the API) and
    a rebuild. Without them the preview's login fails with
    `Missing public env var for "supabaseUrl"`.
-5. Runtime secrets for the Worker (none yet) come from Infisical's **Cloudflare Workers** secret
+5. Runtime secrets for the Worker (`RESEND_API_KEY`, `INVITE_NOTIFY_EMAIL`, see Supabase step 7) come from Infisical's **Cloudflare Workers** secret
    sync (`prod` → Worker `issues-digital-magazine`), not from `wrangler secret put`.
 
 After that, every merge to `main` deploys, and GitHub Actions runs lint, types, tests and the

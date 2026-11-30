@@ -11,6 +11,9 @@ psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists $DB" -c "crea
 psql -q -d "$DB" -c "do \$\$ begin
   if not exists (select from pg_roles where rolname = 'authenticated') then
     create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  end if;
+  if not exists (select from pg_roles where rolname = 'supabase_auth_admin') then
+    create role supabase_auth_admin nologin;
   end if; end \$\$;"
 sed '/^create role/d' supabase/tests/supabase-stub.sql | psql -v ON_ERROR_STOP=1 -q -d "$DB"
 for f in supabase/migrations/*.sql; do

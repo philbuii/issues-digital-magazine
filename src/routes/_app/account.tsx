@@ -54,6 +54,15 @@ function AccountPage() {
       </div>
 
       <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Password</h2>
+        <div>
+          <Button variant="outline" asChild>
+            <Link to="/set-password">Change password</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Your data</h2>
         <p className="text-muted-foreground text-sm">
           Download everything Issues stores about you as a JSON file: your account, profile,

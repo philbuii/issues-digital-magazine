@@ -306,6 +306,34 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      signup_invites: {
+        Row: {
+          id: string
+          code: string
+          note: string | null
+          max_uses: number | null
+          use_count: number
+          expires_at: string | null
+          revoked_at: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      invite_requests: {
+        Row: {
+          id: string
+          name: string
+          email: string
+          message: string | null
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
     }
     Views: {
       library_issues: {
@@ -376,6 +404,23 @@ export type Database = {
         Args: { p_magazine_id: string }
         Returns: { issue_id: string; unread: number }[]
       }
+      is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_invites_left: { Args: Record<PropertyKey, never>; Returns: number | null }
+      signup_invite_is_valid: { Args: { p_code: string }; Returns: boolean }
+      create_signup_invite: {
+        Args: { p_note?: string; p_max_uses?: number | null; p_expires_at?: string }
+        Returns: Database['public']['Tables']['signup_invites']['Row']
+      }
+      revoke_signup_invite: { Args: { p_invite_id: string }; Returns: undefined }
+      request_invite: {
+        Args: { p_name: string; p_email: string; p_message?: string }
+        Returns: boolean
+      }
+      approve_invite_request: {
+        Args: { p_request_id: string }
+        Returns: { code: string; name: string; email: string }[]
+      }
+      decline_invite_request: { Args: { p_request_id: string }; Returns: undefined }
     }
     Enums: {
       magazine_type: 'group' | 'solo'

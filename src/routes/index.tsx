@@ -3,6 +3,7 @@ import { Button } from '~/components/ui/button'
 import { DemoMagazine } from '~/features/demo/demo-magazine'
 import { LegalLinks } from '~/features/legal/legal-links'
 
+/** Public start page. Deliberately plain: the look is Philip's to design. */
 export const Route = createFileRoute('/')({
   component: Home,
 })
@@ -16,12 +17,15 @@ function Home() {
           Make a magazine with your friends. Everyone designs their own double page, and each month
           the finished issue opens as a 3D magazine.
         </p>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button asChild>
             <Link to="/magazines">Open your magazines</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/login">Log in or sign up</Link>
+            <Link to="/login">Log in</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/request-invite">Request an invite</Link>
           </Button>
         </div>
         <LegalLinks className="mt-8" />

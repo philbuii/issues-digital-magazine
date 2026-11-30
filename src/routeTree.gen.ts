@@ -14,12 +14,16 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LegalNoticeRouteImport } from './routes/legal-notice'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RequestInviteRouteImport } from './routes/request-invite'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
+import { Route as AppInvitesRouteImport } from './routes/_app/invites'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
+import { Route as AppSetPasswordRouteImport } from './routes/_app/set-password'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAssetsRouteImport } from './routes/api/assets'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthConfirmRouteImport } from './routes/auth/confirm'
+import { Route as InviteCodeRouteImport } from './routes/invite/$code'
 import { Route as AppCoverIssueIdRouteImport } from './routes/_app/cover/$issueId'
 import { Route as AppDiscussionIssueIdRouteImport } from './routes/_app/discussion/$issueId'
 import { Route as AppEditorSpreadIdRouteImport } from './routes/_app/editor/$spreadId'
@@ -54,14 +58,29 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RequestInviteRoute = RequestInviteRouteImport.update({
+  id: '/request-invite',
+  path: '/request-invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAccountRoute = AppAccountRouteImport.update({
   id: '/account',
   path: '/account',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvitesRoute = AppInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLibraryRoute = AppLibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSetPasswordRoute = AppSetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAccountRoute = ApiAccountRouteImport.update({
@@ -82,6 +101,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 const AuthConfirmRoute = AuthConfirmRouteImport.update({
   id: '/auth/confirm',
   path: '/auth/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteCodeRoute = InviteCodeRouteImport.update({
+  id: '/invite/$code',
+  path: '/invite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCoverIssueIdRoute = AppCoverIssueIdRouteImport.update({
@@ -135,12 +159,16 @@ export interface FileRoutesByFullPath {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/account': typeof AppAccountRoute
+  '/invites': typeof AppInvitesRoute
   '/library': typeof AppLibraryRoute
+  '/set-password': typeof AppSetPasswordRoute
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
@@ -156,12 +184,16 @@ export interface FileRoutesByTo {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/account': typeof AppAccountRoute
+  '/invites': typeof AppInvitesRoute
   '/library': typeof AppLibraryRoute
+  '/set-password': typeof AppSetPasswordRoute
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/cover/$issueId': typeof AppCoverIssueIdRoute
   '/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/editor/$spreadId': typeof AppEditorSpreadIdRoute
@@ -179,12 +211,16 @@ export interface FileRoutesById {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/_app/account': typeof AppAccountRoute
+  '/_app/invites': typeof AppInvitesRoute
   '/_app/library': typeof AppLibraryRoute
+  '/_app/set-password': typeof AppSetPasswordRoute
   '/api/account': typeof ApiAccountRoute
   '/api/assets': typeof ApiAssetsRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/_app/cover/$issueId': typeof AppCoverIssueIdRoute
   '/_app/discussion/$issueId': typeof AppDiscussionIssueIdRoute
   '/_app/editor/$spreadId': typeof AppEditorSpreadIdRoute
@@ -202,12 +238,16 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/account'
+    | '/invites'
     | '/library'
+    | '/set-password'
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/invite/$code'
     | '/cover/$issueId'
     | '/discussion/$issueId'
     | '/editor/$spreadId'
@@ -223,12 +263,16 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/account'
+    | '/invites'
     | '/library'
+    | '/set-password'
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/invite/$code'
     | '/cover/$issueId'
     | '/discussion/$issueId'
     | '/editor/$spreadId'
@@ -245,12 +289,16 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/_app/account'
+    | '/_app/invites'
     | '/_app/library'
+    | '/_app/set-password'
     | '/api/account'
     | '/api/assets'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/invite/$code'
     | '/_app/cover/$issueId'
     | '/_app/discussion/$issueId'
     | '/_app/editor/$spreadId'
@@ -268,10 +316,12 @@ export interface RootRouteChildren {
   LegalNoticeRoute: typeof LegalNoticeRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  RequestInviteRoute: typeof RequestInviteRoute
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
+  InviteCodeRoute: typeof InviteCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -311,6 +361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/request-invite': {
+      id: '/request-invite'
+      path: '/request-invite'
+      fullPath: '/request-invite'
+      preLoaderRoute: typeof RequestInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/account': {
       id: '/_app/account'
       path: '/account'
@@ -318,11 +375,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/invites': {
+      id: '/_app/invites'
+      path: '/invites'
+      fullPath: '/invites'
+      preLoaderRoute: typeof AppInvitesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/library': {
       id: '/_app/library'
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof AppLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/set-password': {
+      id: '/_app/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof AppSetPasswordRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/account': {
@@ -351,6 +422,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/confirm'
       fullPath: '/auth/confirm'
       preLoaderRoute: typeof AuthConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/$code': {
+      id: '/invite/$code'
+      path: '/invite/$code'
+      fullPath: '/invite/$code'
+      preLoaderRoute: typeof InviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/cover/$issueId': {
@@ -421,7 +499,9 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
+  AppInvitesRoute: typeof AppInvitesRoute
   AppLibraryRoute: typeof AppLibraryRoute
+  AppSetPasswordRoute: typeof AppSetPasswordRoute
   AppCoverIssueIdRoute: typeof AppCoverIssueIdRoute
   AppDiscussionIssueIdRoute: typeof AppDiscussionIssueIdRoute
   AppEditorSpreadIdRoute: typeof AppEditorSpreadIdRoute
@@ -434,7 +514,9 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
+  AppInvitesRoute: AppInvitesRoute,
   AppLibraryRoute: AppLibraryRoute,
+  AppSetPasswordRoute: AppSetPasswordRoute,
   AppCoverIssueIdRoute: AppCoverIssueIdRoute,
   AppDiscussionIssueIdRoute: AppDiscussionIssueIdRoute,
   AppEditorSpreadIdRoute: AppEditorSpreadIdRoute,
@@ -465,10 +547,12 @@ const rootRouteChildren: RootRouteChildren = {
   LegalNoticeRoute: LegalNoticeRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  RequestInviteRoute: RequestInviteRoute,
   ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthConfirmRoute: AuthConfirmRoute,
+  InviteCodeRoute: InviteCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
