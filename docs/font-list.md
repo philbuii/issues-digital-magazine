@@ -94,4 +94,4 @@ Kostenlose OFL-Fonts, die ähnlich wirken wie die bekannten Pangram-Schriften:
 
 ---
 
-Anzahl: 33 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
+Anzahl: 34 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
