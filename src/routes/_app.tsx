@@ -35,7 +35,7 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b px-4">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b px-4 print:hidden">
         <nav className="flex items-center gap-5">
           <Link to="/magazines" className="font-serif text-xl tracking-tight">
             Issues

@@ -6,9 +6,11 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { GOOGLE_FONTS, fontSlug, googleFontCssUrl } from '../src/lib/fonts.ts'
 
 const OUT = new URL('../public/fonts/google/', import.meta.url)
-// A current browser user agent, so Google answers with WOFF2.
+// A browser that knows WOFF2 but not variable fonts (Chrome 60), so Google answers with
+// one static WOFF2 file per weight and style. Chrome embeds static fonts in printed PDFs as
+// real TrueType fonts; variable fonts end up as Type 3 fonts, which print shops reject.
 const UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.90 Safari/537.36'
 const KEEP = new Set(['latin', 'latin-ext'])
 
 // Start clean but keep the license note.

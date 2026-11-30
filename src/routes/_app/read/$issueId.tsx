@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { LampDesk, RectangleVertical, Volume2, VolumeX } from 'lucide-react'
+import { LampDesk, Printer, RectangleVertical, Volume2, VolumeX } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { issueQuery, publishedSpreadsQuery } from '~/features/magazines/api'
@@ -127,6 +127,13 @@ function ReaderPage() {
             </button>
           ))}
         </nav>
+        <Link
+          to="/print/$issueId"
+          params={{ issueId }}
+          className="text-muted-foreground hover:text-foreground mt-auto flex items-center gap-2 text-sm"
+        >
+          <Printer className="size-4" /> Print PDF
+        </Link>
       </aside>
       {/* Floating in space: a soft glow behind the magazine, in the app's colors. */}
       <main className="from-background to-muted flex min-w-0 flex-1 flex-col bg-radial-[at_50%_45%]">
