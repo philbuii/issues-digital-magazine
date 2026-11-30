@@ -7,34 +7,61 @@ Anforderungen an jeden Font:
 
 - Lizenz erlaubt Web-Nutzung und Einbettung ins PDF (z. B. SIL OFL)
 - selbst gehostet (DSGVO: kein Laden von Google- oder anderen Fremdservern)
-- statische (nicht variable) Dateien verfügbar, für den Druck-PDF-Export
+- statische (nicht variable) Dateien für den Druck-PDF-Export
 
-Legende: ✅ geprüft, ⚠️ Einschränkung, ❌ nicht nutzbar
+Legende: ✅ geprüft, 🔧 nur als variable Datei verfügbar, statische Schnitte erzeugen wir
+beim Einbau selbst (mit fontTools, die OFL erlaubt das), ⚠️ Einschränkung, ❓ wartet auf
+Philips Entscheidung
+
+Quellen: Geist aus dem npm-Paket `geist` 1.9.2 (Vercel), alle anderen aus Google Fonts
+(`github.com/google/fonts`). Alle Fonts unten stehen unter der SIL Open Font License 1.1.
 
 ## Sans
 
-| Font  | Schnitte                                                     | Quelle                    | Lizenz  | Status |
-| ----- | ------------------------------------------------------------ | ------------------------- | ------- | ------ |
-| Geist | 9 Gewichte (100–900), jeweils mit Kursiv, statisch vorhanden | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
+| Font              | Schnitte             | Status                              |
+| ----------------- | -------------------- | ----------------------------------- |
+| Geist             | 100–900, mit Kursiv  | ✅                                  |
+| Inter             | 100–900, mit Kursiv  | 🔧                                  |
+| Roboto            | 100–900, mit Kursiv  | 🔧                                  |
+| Noto Sans         | 100–900, mit Kursiv  | 🔧                                  |
+| Noto Sans Display | 100–900, mit Kursiv  | 🔧                                  |
+| Smooch Sans       | 100–900, kein Kursiv | 🔧                                  |
+| M PLUS U          | 100–900, kein Kursiv | 🔧 große Datei (japanische Zeichen) |
 
 ## Serif
 
-| Font                 | Schnitte | Quelle                    | Lizenz  | Status                                      |
-| -------------------- | -------- | ------------------------- | ------- | ------------------------------------------- |
-| Geist Serif          | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ⚠️ nur ein Gewicht, kein echtes Bold/Kursiv |
-| Geist Serif Heart    | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ⚠️ nur ein Gewicht                          |
-| Geist Serif Square   | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ⚠️ nur ein Gewicht                          |
-| Geist Serif Triangle | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ⚠️ nur ein Gewicht                          |
+| Font                 | Schnitte              | Status                     |
+| -------------------- | --------------------- | -------------------------- |
+| Geist Serif          | Regular               | ⚠️ kein echtes Bold/Kursiv |
+| Geist Serif Heart    | Regular               | ⚠️ kein echtes Bold/Kursiv |
+| Geist Serif Square   | Regular               | ⚠️ kein echtes Bold/Kursiv |
+| Geist Serif Triangle | Regular               | ⚠️ kein echtes Bold/Kursiv |
+| Instrument Serif     | Regular + Kursiv      | ⚠️ kein echtes Bold        |
+| Old Standard TT      | Regular, Kursiv, Bold | ✅                         |
+| Noto Serif           | 100–900, mit Kursiv   | 🔧                         |
+| Noto Serif Display   | 100–900, mit Kursiv   | 🔧                         |
 
 ## Display
 
-| Font                 | Schnitte | Quelle                    | Lizenz  | Status |
-| -------------------- | -------- | ------------------------- | ------- | ------ |
-| Geist Pixel Square   | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
-| Geist Pixel Grid     | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
-| Geist Pixel Circle   | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
-| Geist Pixel Triangle | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
-| Geist Pixel Line     | Regular  | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
+| Font                       | Schnitte             | Status                                   |
+| -------------------------- | -------------------- | ---------------------------------------- |
+| Geist Pixel Square         | Regular              | ✅                                       |
+| Geist Pixel Grid           | Regular              | ✅                                       |
+| Geist Pixel Circle         | Regular              | ✅                                       |
+| Geist Pixel Triangle       | Regular              | ✅                                       |
+| Geist Pixel Line           | Regular              | ✅                                       |
+| Bitcount                   | 100–900              | 🔧                                       |
+| Bitcount Single            | 100–900              | 🔧                                       |
+| Bitcount Grid Single       | 100–900              | 🔧                                       |
+| Bitcount Grid Double       | 100–900              | 🔧                                       |
+| Bitcount Prop Single       | 100–900              | 🔧                                       |
+| Bitcount Prop Double       | 100–900              | 🔧                                       |
+| Bitcount Ink (6 Varianten) | 100–900, Farbschrift | ❓ Farbschrift (COLRv1), im PDF unsicher |
+| Bebas Neue                 | Regular              | ✅                                       |
+| Anton                      | Regular              | ✅                                       |
+| Archivo Black              | Regular              | ✅                                       |
+| BBH Bogle                  | Regular              | ✅                                       |
+| BBH Bartle                 | Regular              | ✅                                       |
 
 ## Handschrift
 
@@ -42,10 +69,29 @@ _noch leer_
 
 ## Mono
 
-| Font       | Schnitte                                                     | Quelle                    | Lizenz  | Status |
-| ---------- | ------------------------------------------------------------ | ------------------------- | ------- | ------ |
-| Geist Mono | 9 Gewichte (100–900), jeweils mit Kursiv, statisch vorhanden | Vercel, npm `geist` 1.9.2 | OFL 1.1 | ✅     |
+| Font           | Schnitte             | Status |
+| -------------- | -------------------- | ------ |
+| Geist Mono     | 100–900, mit Kursiv  | ✅     |
+| Roboto Mono    | 100–700, mit Kursiv  | 🔧     |
+| Noto Sans Mono | 100–900, kein Kursiv | 🔧     |
+
+## Pangram-Pangram-Alternativen (❓ Auswahl offen)
+
+Kostenlose OFL-Fonts, die ähnlich wirken wie die bekannten Pangram-Schriften:
+
+| Pangram-Original       | Kostenlose Alternative                     |
+| ---------------------- | ------------------------------------------ |
+| Neue Montreal          | Host Grotesk, Inter Tight, Hanken Grotesk  |
+| PP Editorial New       | Instrument Serif (schon drin), Young Serif |
+| PP Neue Machina        | Unbounded, Space Grotesk                   |
+| Monument Extended      | Unbounded, Syne                            |
+| PP Mori                | Instrument Sans, Funnel Sans               |
+| PP Object Sans         | Outfit, Urbanist                           |
+| PP Right Grotesk       | Bricolage Grotesque, Familjen Grotesk      |
+| PP Formula (Condensed) | Big Shoulders Display, Anton (schon drin)  |
+| PP Eiko / PP Hatton    | Bodoni Moda, Playfair Display              |
+| PP Fraktion Mono       | Martian Mono, Fragment Mono                |
 
 ---
 
-Anzahl: 12 Fonts (Ziel ca. 30–50)
+Anzahl: 33 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
