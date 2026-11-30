@@ -7,7 +7,7 @@ import { Button } from '~/components/ui/button'
  */
 export function LandingHeader() {
   return (
-    <header className="bg-background/60 supports-[backdrop-filter]:bg-background/40 sticky top-0 z-50 border-b border-border/50 backdrop-blur-xl backdrop-saturate-150">
+    <header className="bg-background/60 supports-[backdrop-filter]:bg-background/40 border-border/50 sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
         <Link to="/" aria-label="Issues, home" className="shrink-0">
           {/* Pixel logo from the design system: keep it crisp when scaled up. */}
