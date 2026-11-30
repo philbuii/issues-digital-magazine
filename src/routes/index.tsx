@@ -26,9 +26,7 @@ function Home() {
         </div>
         <LegalLinks className="mt-8" />
       </main>
-      <div className="px-6 pb-16">
-        <DemoMagazine className="mx-auto max-w-6xl" />
-      </div>
+      <DemoMagazine className="h-[80vh] min-h-96 w-full" />
     </>
   )
 }

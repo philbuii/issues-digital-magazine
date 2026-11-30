@@ -35,17 +35,13 @@ test('legal pages render and are linked from the sign-in page', async ({ page })
   expect(errors).toEqual([])
 })
 
-test('landing page demo lets visitors edit the example issue', async ({ page }) => {
+test('landing page shows the example magazine', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
   await page.goto('/')
-  const demo = page.getByRole('region', { name: 'Try the editor' })
+  const demo = page.getByRole('region', { name: 'Example magazine' })
   await demo.scrollIntoViewIfNeeded()
-  await demo.getByLabel('Title', { exact: true }).fill('Hello')
-  await demo.getByRole('button', { name: 'Anton' }).click()
-  await expect(demo.getByRole('button', { name: 'Anton' })).toHaveAttribute('aria-pressed', 'true')
-  await demo.getByRole('button', { name: 'Start over' }).click()
-  await expect(demo.getByLabel('Title', { exact: true })).toHaveValue('!ssues')
+  await expect(demo.locator('canvas')).toBeVisible()
   expect(errors).toEqual([])
 })
