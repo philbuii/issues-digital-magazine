@@ -46,7 +46,7 @@ function InvitePage() {
           <p className="text-muted-foreground text-sm">
             It may have been used already, expired or been withdrawn. Ask the person who sent it for
             a new one, or{' '}
-            <Link to="/" hash="request-invite" className="hover:text-foreground underline">
+            <Link to="/request-invite" className="hover:text-foreground underline">
               request an invite
             </Link>
             .

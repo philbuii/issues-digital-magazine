@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LegalNoticeRouteImport } from './routes/legal-notice'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RequestInviteRouteImport } from './routes/request-invite'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppInvitesRouteImport } from './routes/_app/invites'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
@@ -55,6 +56,11 @@ const LoginRoute = LoginRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestInviteRoute = RequestInviteRouteImport.update({
+  id: '/request-invite',
+  path: '/request-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAccountRoute = AppAccountRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/account': typeof AppAccountRoute
   '/invites': typeof AppInvitesRoute
   '/library': typeof AppLibraryRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/account': typeof AppAccountRoute
   '/invites': typeof AppInvitesRoute
   '/library': typeof AppLibraryRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/legal-notice': typeof LegalNoticeRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/request-invite': typeof RequestInviteRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/invites': typeof AppInvitesRoute
   '/_app/library': typeof AppLibraryRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/account'
     | '/invites'
     | '/library'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/account'
     | '/invites'
     | '/library'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/legal-notice'
     | '/login'
     | '/privacy'
+    | '/request-invite'
     | '/_app/account'
     | '/_app/invites'
     | '/_app/library'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   LegalNoticeRoute: typeof LegalNoticeRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  RequestInviteRoute: typeof RequestInviteRoute
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAssetsRoute: typeof ApiAssetsRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request-invite': {
+      id: '/request-invite'
+      path: '/request-invite'
+      fullPath: '/request-invite'
+      preLoaderRoute: typeof RequestInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/account': {
@@ -527,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalNoticeRoute: LegalNoticeRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  RequestInviteRoute: RequestInviteRoute,
   ApiAccountRoute: ApiAccountRoute,
   ApiAssetsRoute: ApiAssetsRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,

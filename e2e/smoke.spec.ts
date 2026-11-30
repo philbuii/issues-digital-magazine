@@ -25,9 +25,10 @@ test('sign-in page renders', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('home page offers an invite request', async ({ page }) => {
+test('home page links to the invite request page', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Request an invite' })).toBeVisible()
+  await page.getByRole('link', { name: 'Request an invite' }).click()
+  await expect(page).toHaveURL(/\/request-invite$/)
   await expect(page.getByLabel('Name')).toBeVisible()
 })
 

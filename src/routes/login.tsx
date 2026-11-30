@@ -224,7 +224,7 @@ function LoginPage() {
       {mode !== 'sign-up' && (
         <p className="text-muted-foreground text-sm">
           No account yet? Issues is invite-only for now. Ask a friend for an invite link, or{' '}
-          <Link to="/" hash="request-invite" className="hover:text-foreground underline">
+          <Link to="/request-invite" className="hover:text-foreground underline">
             request an invite
           </Link>
           .
