@@ -54,6 +54,12 @@ export class EditorController {
     this.canvas.on('object:modified', commit)
     this.canvas.on('text:editing:exited', commit)
 
+    // Fonts split into character slices (Chinese, Japanese, Korean) load the slices a text
+    // needs only once it is drawn. Re-measure and redraw text when they arrive.
+    document.fonts.addEventListener('loadingdone', this.onFontsLoaded, {
+      signal: this.abort.signal,
+    })
+
     const select = () => this.syncSelection()
     this.canvas.on('selection:created', select)
     this.canvas.on('selection:updated', select)
@@ -278,7 +284,12 @@ export class EditorController {
   }
 
   async updateSelection(changes: SelectionChanges) {
-    if (changes.fontFamily) await loadFont(changes.fontFamily)
+    if (changes.fontFamily) {
+      const text = this.selected()
+        .map((object) => (object instanceof Textbox ? object.text : ''))
+        .join('')
+      await loadFont(changes.fontFamily, text)
+    }
     for (const object of this.selected()) {
       if (changes.opacity !== undefined) object.set({ opacity: changes.opacity })
       if (object instanceof Line) {
@@ -311,6 +322,18 @@ export class EditorController {
     this.canvas.requestRenderAll()
     this.syncSelection()
     this.scheduleCommit()
+  }
+
+  private readonly onFontsLoaded = () => {
+    if (this.disposed) return
+    cache.clearFontCache()
+    for (const object of this.canvas.getObjects()) {
+      if (object instanceof Textbox) {
+        object.initDimensions()
+        object.setCoords()
+      }
+    }
+    this.canvas.requestRenderAll()
   }
 
   syncSelection() {
