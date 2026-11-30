@@ -102,23 +102,35 @@ _noch leer_
 | Roboto Mono     | 100–700, mit Kursiv       | 🔧     |
 | Noto Sans Mono  | 100–900, kein Kursiv      | 🔧     |
 
-## Pangram-Pangram-Alternativen (❓ Auswahl offen)
+## Pangram-Pangram-Alternativen
 
-Kostenlose OFL-Fonts, die ähnlich wirken wie die bekannten Pangram-Schriften:
+Kostenlose OFL-Fonts, die ähnlich wirken wie bekannte Pangram-Schriften. Alle aufgenommen
+(in `src/lib/fonts.ts` in ihren Kategorien).
 
-| Pangram-Original       | Kostenlose Alternative                     |
-| ---------------------- | ------------------------------------------ |
-| Neue Montreal          | Host Grotesk, Inter Tight, Hanken Grotesk  |
-| PP Editorial New       | Instrument Serif (schon drin), Young Serif |
-| PP Neue Machina        | Unbounded, Space Grotesk                   |
-| Monument Extended      | Unbounded, Syne                            |
-| PP Mori                | Instrument Sans, Funnel Sans               |
-| PP Object Sans         | Outfit, Urbanist                           |
-| PP Right Grotesk       | Bricolage Grotesque, Familjen Grotesk      |
-| PP Formula (Condensed) | Big Shoulders Display, Anton (schon drin)  |
-| PP Eiko / PP Hatton    | Bodoni Moda, Playfair Display              |
-| PP Fraktion Mono       | Martian Mono, Fragment Mono                |
+| Pangram-Original                | Kostenlose Alternative    | Kategorie | Schnitte   |
+| ------------------------------- | ------------------------- | --------- | ---------- |
+| Neue Montreal                   | Host Grotesk, Inter Tight | Sans      | mit Kursiv |
+| PP Editorial New                | Young Serif               | Serif     | Regular    |
+| PP Neue Machina / Monument Ext. | Unbounded                 | Display   | 400/700    |
+| PP Mori                         | Instrument Sans           | Sans      | mit Kursiv |
+| PP Object Sans                  | Outfit                    | Sans      | 400/700    |
+| PP Right Grotesk                | Bricolage Grotesque       | Sans      | 400/700    |
+| PP Formula (Condensed)          | Big Shoulders             | Display   | 400/700    |
+| PP Eiko / PP Hatton             | Bodoni Moda               | Serif     | mit Kursiv |
+| PP Fraktion Mono                | Martian Mono              | Mono      | 400/700    |
+
+---------------------- | ------------------------------------------ |
+| Neue Montreal | Host Grotesk, Inter Tight, Hanken Grotesk |
+| PP Editorial New | Instrument Serif (schon drin), Young Serif |
+| PP Neue Machina | Unbounded, Space Grotesk |
+| Monument Extended | Unbounded, Syne |
+| PP Mori | Instrument Sans, Funnel Sans |
+| PP Object Sans | Outfit, Urbanist |
+| PP Right Grotesk | Bricolage Grotesque, Familjen Grotesk |
+| PP Formula (Condensed) | Big Shoulders Display, Anton (schon drin) |
+| PP Eiko / PP Hatton | Bodoni Moda, Playfair Display |
+| PP Fraktion Mono | Martian Mono, Fragment Mono |
 
 ---
 
-Anzahl: 59 fest (ohne Bitcount Ink und Pangram-Alternativen), Ziel ca. 30–50
+Anzahl: 69 Fonts im Editor
