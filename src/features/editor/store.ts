@@ -1,5 +1,37 @@
 import { create } from 'zustand'
 import { createHistory, pushHistory, redo, undo, type History } from './history'
+import type { ImageLook } from './image-look'
+
+export const BLEND_MODES = [
+  'source-over',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'color-dodge',
+  'color-burn',
+  'hard-light',
+  'soft-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const
+
+export type BlendMode = (typeof BLEND_MODES)[number]
+
+export interface ShadowSettings {
+  /** Hex colour. */
+  color: string
+  /** 0 … 1. */
+  strength: number
+  blur: number
+  offsetX: number
+  offsetY: number
+}
 
 export type SaveState = 'saved' | 'unsaved' | 'saving' | 'error'
 
@@ -20,6 +52,11 @@ export interface SelectionInfo {
   textAlign?: string
   lineHeight?: number
   charSpacing?: number
+  /** How the object mixes with what is below it (canvas globalCompositeOperation). */
+  blendMode: BlendMode
+  shadow: ShadowSettings | null
+  /** Image filters. */
+  look?: ImageLook
   /** Image crop in percent of the source image, per side. */
   crop?: { left: number; top: number; right: number; bottom: number }
 }

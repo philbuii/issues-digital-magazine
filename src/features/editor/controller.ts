@@ -5,6 +5,7 @@ import {
   FabricImage,
   Line,
   Rect,
+  Shadow,
   Textbox,
   cache,
   type FabricObject,
@@ -12,7 +13,14 @@ import {
 import { assetUrl, parseDesign, type Design } from '~/lib/design'
 import { designFromCanvas, loadDesignInto } from '~/lib/fabric-design'
 import { DEFAULT_FONT, loadFont } from '~/lib/fonts'
-import { useEditorStore, type SelectionInfo } from './store'
+import { applyLook, lookOf, type ImageLook } from './image-look'
+import {
+  BLEND_MODES,
+  useEditorStore,
+  type BlendMode,
+  type SelectionInfo,
+  type ShadowSettings,
+} from './store'
 
 export interface DesignSize {
   width: number
@@ -20,7 +28,10 @@ export interface DesignSize {
 }
 
 export type SelectionChanges = Partial<
-  Omit<SelectionInfo, 'kind' | 'crop'> & { crop: NonNullable<SelectionInfo['crop']> }
+  Omit<SelectionInfo, 'kind' | 'crop' | 'look'> & {
+    crop: NonNullable<SelectionInfo['crop']>
+    look: ImageLook
+  }
 >
 
 const store = () => useEditorStore.getState()
@@ -292,6 +303,9 @@ export class EditorController {
     }
     for (const object of this.selected()) {
       if (changes.opacity !== undefined) object.set({ opacity: changes.opacity })
+      if (changes.blendMode !== undefined)
+        object.set({ globalCompositeOperation: changes.blendMode })
+      if (changes.shadow !== undefined) object.set({ shadow: toShadow(changes.shadow) })
       if (object instanceof Line) {
         if (changes.stroke !== undefined) object.set({ stroke: changes.stroke })
         if (changes.strokeWidth !== undefined) object.set({ strokeWidth: changes.strokeWidth })
@@ -314,8 +328,9 @@ export class EditorController {
         if (changes.lineHeight !== undefined) object.set({ lineHeight: changes.lineHeight })
         if (changes.charSpacing !== undefined) object.set({ charSpacing: changes.charSpacing })
         object.initDimensions()
-      } else if (object instanceof FabricImage && changes.crop) {
-        applyCrop(object, changes.crop)
+      } else if (object instanceof FabricImage) {
+        if (changes.crop) applyCrop(object, changes.crop)
+        if (changes.look) applyLook(object, changes.look)
       }
       object.setCoords()
     }
@@ -344,6 +359,41 @@ export class EditorController {
     this.disposed = true
     this.abort.abort()
     void this.canvas.dispose()
+  }
+}
+
+function blendModeOf(object: FabricObject): BlendMode {
+  const mode = object.globalCompositeOperation
+  return BLEND_MODES.find((m) => m === mode) ?? 'source-over'
+}
+
+/** Shadow colours are stored as rgba() so the strength survives a save. */
+function toShadow(settings: ShadowSettings | null): Shadow | null {
+  if (!settings) return null
+  const n = Number.parseInt(settings.color.slice(1), 16)
+  const alpha = Math.min(1, Math.max(0, settings.strength))
+  return new Shadow({
+    color: `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`,
+    blur: settings.blur,
+    offsetX: settings.offsetX,
+    offsetY: settings.offsetY,
+  })
+}
+
+function shadowOf(object: FabricObject): ShadowSettings | null {
+  const shadow = object.shadow
+  if (!shadow) return null
+  const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/.exec(shadow.color)
+  const hex = (v: string | undefined) =>
+    Number(v ?? 0)
+      .toString(16)
+      .padStart(2, '0')
+  return {
+    color: match ? `#${hex(match[1])}${hex(match[2])}${hex(match[3])}` : '#000000',
+    strength: match?.[4] !== undefined ? Number(match[4]) : 1,
+    blur: shadow.blur,
+    offsetX: shadow.offsetX,
+    offsetY: shadow.offsetY,
   }
 }
 
@@ -395,11 +445,16 @@ function applyCrop(
 export function describeSelection(objects: FabricObject[]): SelectionInfo | null {
   const [first] = objects
   if (!first) return null
-  if (objects.length > 1) return { kind: 'multiple', opacity: first.opacity }
+  const common = {
+    opacity: first.opacity,
+    blendMode: blendModeOf(first),
+    shadow: shadowOf(first),
+  }
+  if (objects.length > 1) return { kind: 'multiple', ...common }
   if (first instanceof Textbox) {
     return {
       kind: 'text',
-      opacity: first.opacity,
+      ...common,
       fill: colorOf(first.fill),
       fontFamily: first.fontFamily,
       fontSize: first.fontSize,
@@ -412,19 +467,19 @@ export function describeSelection(objects: FabricObject[]): SelectionInfo | null
     }
   }
   if (first instanceof FabricImage) {
-    return { kind: 'image', opacity: first.opacity, crop: cropOf(first) }
+    return { kind: 'image', ...common, crop: cropOf(first), look: lookOf(first) }
   }
   if (first instanceof Line) {
     return {
       kind: 'line',
-      opacity: first.opacity,
+      ...common,
       stroke: colorOf(first.stroke),
       strokeWidth: first.strokeWidth,
     }
   }
   return {
     kind: 'shape',
-    opacity: first.opacity,
+    ...common,
     fill: colorOf(first.fill),
     stroke: colorOf(first.stroke),
     strokeWidth: first.strokeWidth,
