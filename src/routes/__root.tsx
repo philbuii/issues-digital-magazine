@@ -11,7 +11,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: 'Issues' },
       { name: 'description', content: 'Make magazines together, one double page each.' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      // Favicons, made from public/logo.png (the pixel logo in the landing header).
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+    ],
   }),
   component: RootComponent,
 })
