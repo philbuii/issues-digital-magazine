@@ -7,9 +7,12 @@ import { loadDesignFonts } from '~/lib/fonts'
  * 3D viewer (which renders designs into page textures). Browser-only.
  */
 
-// Custom properties saved with every object. `assetId` links images to uploads.
-if (!FabricObject.customProperties.includes('assetId')) {
-  FabricObject.customProperties = [...FabricObject.customProperties, 'assetId']
+// Custom properties saved with every object. `assetId` links images to uploads; `look`
+// holds an image's filter settings for the editor (the filters themselves are saved too).
+for (const property of ['assetId', 'look']) {
+  if (!FabricObject.customProperties.includes(property)) {
+    FabricObject.customProperties = [...FabricObject.customProperties, property]
+  }
 }
 
 /** Loads a stored design into a canvas (fonts first, so text measures correctly). */
