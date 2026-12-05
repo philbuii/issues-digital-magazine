@@ -21,6 +21,7 @@ export function CameraRig({
   zoomed,
   onZoomedChange,
   apiRef,
+  embedded = false,
 }: {
   singlePage: boolean
   /** How much shorter the tilted magazine looks (see `fitDistance`). */
@@ -30,6 +31,8 @@ export function CameraRig({
   zoomed: boolean
   onZoomedChange: (zoomed: boolean) => void
   apiRef: RefObject<CameraRigApi | null>
+  /** Part of a scrolling page: no wheel or pinch zoom, no panning. */
+  embedded?: boolean
 }) {
   const camera = useThree((state) => state.camera)
   const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height))
@@ -100,7 +103,8 @@ export function CameraRig({
       enableDamping
       dampingFactor={0.12}
       enableRotate={rotate}
-      enablePan
+      enablePan={!embedded}
+      enableZoom={!embedded}
       screenSpacePanning
       minDistance={distance * 0.3}
       maxDistance={distance * 1.6}

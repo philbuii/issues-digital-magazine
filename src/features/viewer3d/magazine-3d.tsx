@@ -49,6 +49,11 @@ export interface Magazine3DProps {
   stage?: Magazine3DStage
   /** Paper, page-turn and light settings. */
   look?: MagazineLook
+  /**
+   * Shown inside a scrolling page (the landing page): the wheel and vertical swipes
+   * scroll the page instead of zooming. Double-click still zooms.
+   */
+  embedded?: boolean
 }
 
 export type Magazine3DStage = 'front' | 'table'
@@ -65,6 +70,12 @@ function isLowEndDevice(): boolean {
   const memory: unknown = Reflect.get(navigator, 'deviceMemory')
   return (navigator.hardwareConcurrency || 8) <= 4 || (typeof memory === 'number' && memory <= 4)
 }
+
+/**
+ * Lets vertical swipes scroll the page. OrbitControls sets `touch-action: none` inline
+ * on its element, so this has to override it.
+ */
+const EMBEDDED_TOUCH = 'touch-pan-y [&_div]:touch-pan-y!'
 
 const TAP_DELAY_MS = 230
 const TAP_MOVE_PX = 8
@@ -93,6 +104,7 @@ export default function Magazine3D({
   sound = false,
   stage = 'front',
   look = DEFAULT_LOOK,
+  embedded = false,
 }: Magazine3DProps) {
   const [lowEnd, setLowEnd] = useState(isLowEndDevice)
   const tier: Tier = quality === 'preview' ? 'preview' : lowEnd ? 'low' : 'full'
@@ -202,7 +214,7 @@ export default function Magazine3D({
 
   return (
     <div
-      className={`h-full w-full touch-none select-none ${closed ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+      className={`h-full w-full select-none ${embedded ? EMBEDDED_TOUCH : 'touch-none'} ${closed ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -227,6 +239,7 @@ export default function Magazine3D({
           zoomed={zoomed}
           onZoomedChange={setZoomed}
           apiRef={rigRef}
+          embedded={embedded}
         />
         {/* Tilted back a little, like a magazine held in front of you, or lying on a table. */}
         <Tilt angle={STAGES[stage].tilt}>

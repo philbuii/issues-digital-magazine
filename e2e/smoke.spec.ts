@@ -44,3 +44,14 @@ test('legal pages render and are linked from the sign-in page', async ({ page })
   await expect(page.getByText('Supabase', { exact: false }).first()).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('landing page shows the example magazine', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto('/')
+  const demo = page.getByRole('region', { name: 'Example magazine' })
+  await demo.scrollIntoViewIfNeeded()
+  await expect(demo.locator('canvas')).toBeVisible()
+  expect(errors).toEqual([])
+})

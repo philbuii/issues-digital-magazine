@@ -1,32 +1,32 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { Button } from '~/components/ui/button'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { DemoMagazine } from '~/features/landing/demo-magazine'
+import { LandingHeader } from '~/features/landing/landing-header'
+import { isSignedIn } from '~/features/landing/signed-in'
 import { LegalLinks } from '~/features/legal/legal-links'
 
-/** Public start page. Deliberately plain: the look is Philip's to design. */
+/**
+ * Public start page for visitors. Signed-in members skip it and land in the app.
+ * Deliberately plain: the look is Philip's to design.
+ */
 export const Route = createFileRoute('/')({
+  beforeLoad: async () => {
+    if (await isSignedIn()) throw redirect({ to: '/magazines' })
+  },
   component: Home,
 })
 
 function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6">
-      <h1 className="font-serif text-6xl tracking-tight">Issues</h1>
-      <p className="text-muted-foreground text-lg">
-        Make a magazine with your friends. Everyone designs their own double page, and each month
-        the finished issue opens as a 3D magazine.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild>
-          <Link to="/magazines">Open your magazines</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/login">Log in</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/request-invite">Request an invite</Link>
-        </Button>
-      </div>
-      <LegalLinks className="mt-8" />
-    </main>
+    <div className="flex min-h-screen flex-col">
+      <LandingHeader />
+      <main className="flex-1">
+        <h1 className="sr-only">Issues</h1>
+        <DemoMagazine className="h-[calc(100svh-4rem)] min-h-96 w-full" />
+      </main>
+      <footer className="border-border/50 flex items-center justify-between gap-4 border-t px-4 py-6 sm:px-6">
+        <span className="text-muted-foreground text-xs">Issues</span>
+        <LegalLinks />
+      </footer>
+    </div>
   )
 }
