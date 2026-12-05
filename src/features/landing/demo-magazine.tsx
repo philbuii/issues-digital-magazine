@@ -28,9 +28,9 @@ function useNearScreen<T extends Element>(): [RefObject<T | null>, boolean] {
 
 /**
  * The example issue floating freely in the 3D reader, for the public landing page:
- * no login, nothing loaded from the database. Visitors can turn the pages. It has no
- * frame or background of its own, so it can be placed anywhere; size it with
- * `className` (it fills its box).
+ * no login, nothing loaded from the database. Visitors can turn the pages, with the
+ * reader's paper sound. It has no frame or background of its own, so it can be placed
+ * anywhere; size it with `className` (it fills its box).
  */
 export function DemoMagazine({ className }: { className?: string }) {
   const [view, setView] = useState<BookView>(CLOSED_VIEW)
@@ -54,6 +54,7 @@ export function DemoMagazine({ className }: { className?: string }) {
             singlePage={singlePage}
             quality="full"
             embedded
+            sound
           />
         </Suspense>
       )}
