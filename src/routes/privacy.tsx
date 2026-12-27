@@ -85,8 +85,9 @@ function PrivacyPage() {
           loads nothing from Google Fonts or other third parties.
         </p>
         <p>
-          If you switch off the page-turn sound in the reader, your browser remembers that choice in
-          its local storage. It stays on your device and is never sent to us.
+          If you switch off the page-turn sound in the reader or switch between light and dark, your
+          browser remembers that choice in its local storage. It stays on your device and is never
+          sent to us.
         </p>
       </section>
 
