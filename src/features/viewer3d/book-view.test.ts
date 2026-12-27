@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isAtEnd, stepView, viewLabel, type BookView } from './book-view'
+import { isTurnover, oppositeCover, stepView, viewLabel, type BookView } from './book-view'
 
 const view = (flipped: number, side: BookView['side'] = 'left'): BookView => ({ flipped, side })
 
 describe('stepView', () => {
   it('turns one leaf at a time with two pages visible', () => {
     expect(stepView(view(0), 1, false, 4)).toEqual(view(1))
-    expect(stepView(view(4), 1, false, 4)).toEqual(view(4))
-    expect(stepView(view(0), -1, false, 4)).toEqual(view(0))
+    expect(stepView(view(3), 1, false, 4)).toEqual(view(4))
     expect(stepView(view(2, 'right'), -1, false, 4)).toEqual(view(1))
   })
 
@@ -33,10 +32,35 @@ describe('stepView', () => {
     expect(stepView(view(1, 'left'), -1, true, 4)).toEqual(view(0, 'right'))
   })
 
-  it('knows the ends', () => {
-    expect(isAtEnd(view(0), -1, true, 4)).toBe(true)
-    expect(isAtEnd(view(4), 1, false, 4)).toBe(true)
-    expect(isAtEnd(view(1), -1, true, 4)).toBe(false)
+  it('goes round from the back cover to the front and the other way', () => {
+    expect(stepView(view(4), 1, false, 4)).toEqual(view(0))
+    expect(stepView(view(0), -1, false, 4)).toEqual(view(4))
+    expect(stepView(view(4), 1, true, 4)).toEqual(view(0, 'right'))
+    expect(stepView(view(0, 'right'), -1, true, 4)).toEqual(view(4))
+  })
+
+  it('stays put without pages', () => {
+    expect(stepView(view(0), 1, false, 0)).toEqual(view(0))
+    expect(stepView(view(0), -1, true, 0)).toEqual(view(0))
+  })
+})
+
+describe('oppositeCover', () => {
+  it('names the other cover of a closed magazine only', () => {
+    expect(oppositeCover(view(0), 4)).toEqual(view(4))
+    expect(oppositeCover(view(4), 4)).toEqual(view(0))
+    expect(oppositeCover(view(2), 4)).toBeNull()
+    expect(oppositeCover(view(0), 0)).toBeNull()
+  })
+})
+
+describe('isTurnover', () => {
+  it('is only the way from one cover straight to the other', () => {
+    expect(isTurnover(view(0), view(4), 4)).toBe(true)
+    expect(isTurnover(view(4), view(0, 'right'), 4)).toBe(true)
+    expect(isTurnover(view(0), view(1), 4)).toBe(false)
+    expect(isTurnover(view(3), view(0), 4)).toBe(false)
+    expect(isTurnover(view(0), view(0), 0)).toBe(false)
   })
 })
 

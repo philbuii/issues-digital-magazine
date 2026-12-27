@@ -2,17 +2,19 @@ import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, invalidate, useFrame } from '@react-three/fiber'
 import {
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import type { Group } from 'three'
 import { CenterStaples, Spine } from './binding'
 import { bindingFor, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf } from './book-layout'
-import { stepView, type BookView } from './book-view'
+import { isTurnover, oppositeCover, stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
 import {
@@ -54,6 +56,8 @@ export interface Magazine3DProps {
    * scroll the page instead of zooming. Double-click still zooms.
    */
   embedded?: boolean
+  /** While closed, turn slowly around the upright axis (with `singlePage`: sway). */
+  spin?: boolean
 }
 
 export type Magazine3DStage = 'front' | 'table'
@@ -105,12 +109,25 @@ export default function Magazine3D({
   stage = 'front',
   look = DEFAULT_LOOK,
   embedded = false,
+  spin = false,
 }: Magazine3DProps) {
   const [lowEnd, setLowEnd] = useState(isLowEndDevice)
   const tier: Tier = quality === 'preview' ? 'preview' : lowEnd ? 'low' : 'full'
   const detail = DETAIL[tier]
   const count = leaves.length
-  const closed = view.flipped <= 0 || view.flipped >= count
+  // What the scene shows. It follows `view`, except when the closed magazine is turned
+  // over: then the other cover only appears halfway, when the magazine is edge-on.
+  const [shown, setShown] = useState(view)
+  const [turnTo, setTurnTo] = useState<BookView | null>(null)
+  useEffect(() => {
+    if (turnTo || (shown.flipped === view.flipped && shown.side === view.side)) return
+    // In an effect on purpose: after a turnover the scene has to show the other cover once
+    // before it moves on, or the paper would leaf through every page in between.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isTurnover(shown, view, count)) setTurnTo(view)
+    else setShown(view)
+  }, [turnTo, shown, view, count])
+  const closed = shown.flipped <= 0 || shown.flipped >= count
   const [zoomed, setZoomed] = useState(false)
   const [spineColor, setSpineColor] = useState<string | null>(null)
   const [paperColor] = useState(() =>
@@ -121,6 +138,8 @@ export default function Magazine3D({
   )
 
   const rigRef = useRef<CameraRigApi | null>(null)
+  const tiltRef = useRef<Group>(null)
+  const spinRef = useRef<Group>(null)
   const gesture = useRef<Gesture | null>(null)
   const pointers = useRef(new Set<number>())
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -138,6 +157,8 @@ export default function Magazine3D({
     if (!sound || turned === 0) return
     const { count: leafCount, singlePage: single } = latest.current
     const isClosed = (flipped: number) => flipped <= 0 || flipped >= leafCount
+    // Only turned over, from one cover to the other: no page moves.
+    if (isClosed(from) && isClosed(view.flipped)) return
     const cover = isClosed(from) || isClosed(view.flipped)
     // When it opens, the cover waits for the magazine to glide to the middle.
     const delay = !single && isClosed(from) && !isClosed(view.flipped) ? OPEN_DELAY_MS / 1000 : 0
@@ -150,6 +171,19 @@ export default function Magazine3D({
     },
     [],
   )
+
+  function isSeenFromBehind(): boolean {
+    const angle = (spinRef.current?.rotation.y ?? 0) - (rigRef.current?.azimuth() ?? 0)
+    return Math.cos(angle) < 0
+  }
+
+  /** The spinning magazine is edge-on: from here on its other cover is the one in view. */
+  function onSpunToOtherCover() {
+    const other = oppositeCover(shown, count)
+    if (!other) return
+    setShown(other)
+    onViewChange(other)
+  }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     pointers.current.add(event.pointerId)
@@ -187,6 +221,16 @@ export default function Magazine3D({
       tapTimer.current = setTimeout(() => {
         tapTimer.current = null
         const { view: v, singlePage: single, count: n, onViewChange: change } = latest.current
+        const other = oppositeCover(v, n)
+        if (other && !turnTo && stage === 'front' && isSeenFromBehind()) {
+          // The reader went round to the other cover: turn pages from that one. Swapping
+          // the covers, the camera's side and the lean together looks the same.
+          rigRef.current?.goOpposite()
+          if (tiltRef.current) tiltRef.current.rotation.x *= -1
+          setShown(other)
+          change(stepView(other, direction, single, n))
+          return
+        }
         const next = stepView(v, direction, single, n)
         if (next.flipped !== v.flipped || next.side !== v.side) change(next)
       }, TAP_DELAY_MS)
@@ -207,10 +251,10 @@ export default function Magazine3D({
   const middle = Math.round(count / 2)
 
   // Center what's visible: the closed magazine, the open spread, or one page of it.
+  // One page at a time, every page (the back cover too) lies right of the spine.
   let shiftX = 0
-  if (view.flipped <= 0) shiftX = -PAGE_W / 2
-  else if (view.flipped >= count) shiftX = PAGE_W / 2
-  else if (singlePage) shiftX = -PAGE_W / 2
+  if (singlePage || shown.flipped <= 0) shiftX = -PAGE_W / 2
+  else if (shown.flipped >= count) shiftX = PAGE_W / 2
 
   return (
     <div
@@ -233,7 +277,7 @@ export default function Magazine3D({
         {tier === 'full' && <FrameBudget onSlow={() => setLowEnd(true)} />}
         <CameraRig
           singlePage={singlePage}
-          heightScale={STAGES[stage].heightScale}
+          heightScale={STAGES[stage].heightScale * (spin && closed ? SPIN_ROOM : 1)}
           widthScale={STAGES[stage].widthScale}
           closed={closed}
           zoomed={zoomed}
@@ -242,35 +286,56 @@ export default function Magazine3D({
           embedded={embedded}
         />
         {/* Tilted back a little, like a magazine held in front of you, or lying on a table. */}
-        <Tilt angle={STAGES[stage].tilt}>
+        <Tilt angle={STAGES[stage].tilt} groupRef={tiltRef}>
           {stage === 'table' && <Table color={tableColor} shadow={look.shadow} />}
-          <ShiftX x={shiftX}>
-            <PaperMagazine
-              leaves={leaves}
-              view={view}
-              onViewChange={onViewChange}
-              singlePage={singlePage}
-              inputEnabled={!closed && !zoomed}
-              detail={detail}
-              paperColor={paperColor}
-              onDoubleClick={(point) => rigRef.current?.toggleZoom(point)}
-              onCoverRendered={(canvas) => setSpineColor(edgeColor(canvas, paperColor))}
-              look={look}
-            />
-            {closed && (
-              <Spine
-                binding={binding}
-                thickness={Math.max(0.004, count * SHEET_GAP * PAGE_W)}
-                side={view.flipped <= 0 ? 'right' : 'left'}
-                color={spineColor ?? paperColor}
-              />
-            )}
-            {binding === 'saddle' && view.flipped === middle && (
-              <CenterStaples
-                z={(Math.max(middle - 1, count - 1 - middle) + 0.5) * SHEET_GAP * PAGE_W + 0.004}
-              />
-            )}
-          </ShiftX>
+          <Spin
+            active={spin && closed}
+            swing={singlePage}
+            paused={zoomed || turnTo !== null}
+            pointers={pointers}
+            cover={shown.flipped <= 0 ? 'front' : 'back'}
+            onOtherCover={onSpunToOtherCover}
+            groupRef={spinRef}
+          >
+            <Turnover
+              to={turnTo === null ? null : turnTo.flipped <= 0 ? 'front' : 'back'}
+              lift={stage === 'table'}
+              onHalfway={() => {
+                if (turnTo) setShown(turnTo)
+                setTurnTo(null)
+              }}
+            >
+              <ShiftX x={shiftX} closed={closed}>
+                <PaperMagazine
+                  leaves={leaves}
+                  view={shown}
+                  onViewChange={onViewChange}
+                  singlePage={singlePage}
+                  inputEnabled={!closed && !zoomed}
+                  detail={detail}
+                  paperColor={paperColor}
+                  onDoubleClick={(point) => rigRef.current?.toggleZoom(point)}
+                  onCoverRendered={(canvas) => setSpineColor(edgeColor(canvas, paperColor))}
+                  look={look}
+                />
+                {closed && (
+                  <Spine
+                    binding={binding}
+                    thickness={Math.max(0.004, count * SHEET_GAP * PAGE_W)}
+                    side={singlePage || shown.flipped <= 0 ? 'right' : 'left'}
+                    color={spineColor ?? paperColor}
+                  />
+                )}
+                {binding === 'saddle' && shown.flipped === middle && (
+                  <CenterStaples
+                    z={
+                      (Math.max(middle - 1, count - 1 - middle) + 0.5) * SHEET_GAP * PAGE_W + 0.004
+                    }
+                  />
+                )}
+              </ShiftX>
+            </Turnover>
+          </Spin>
         </Tilt>
       </Canvas>
     </div>
@@ -320,9 +385,107 @@ function Lights({
   )
 }
 
-/** Leans its children back by `angle` (radians around x), smoothly. */
-function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
+/** One slow turn of a spinning magazine, in seconds. */
+const SPIN_SECONDS = 24
+/** Extra height to leave free: a corner turned towards the camera looks bigger. */
+const SPIN_ROOM = 1.15
+/** How far a swinging magazine turns to each side (radians), and one full swing in seconds. */
+const SWING_ANGLE = 0.6
+const SWING_SECONDS = 12
+
+/**
+ * Turns its children slowly around the upright axis while `active`, and back to facing
+ * the reader when not. Waits while a pointer holds the magazine or it is `paused`.
+ * With `swing` it sways to and fro instead, always showing the front: one page at a time,
+ * the paper engine leaves the backs blank. Stays still for people who prefer reduced motion.
+ */
+function Spin({
+  active,
+  swing,
+  paused,
+  pointers,
+  cover,
+  onOtherCover,
+  groupRef,
+  children,
+}: {
+  active: boolean
+  swing: boolean
+  paused: boolean
+  /** The pointers currently pressed on the magazine. */
+  pointers: RefObject<Set<number>>
+  /** The cover in view. */
+  cover: 'front' | 'back'
+  /** Called when it is edge-on: the caller then shows the other cover. */
+  onOtherCover: () => void
+  groupRef: RefObject<Group | null>
+  children: ReactNode
+}) {
   const group = useRef<Group>(null)
+  useImperativeHandle<Group | null, Group | null>(groupRef, () => group.current, [])
+  // 0 to 1, so the turn starts gently.
+  const speed = useRef(0)
+  const swingPhase = useRef(0)
+  const waiting = useRef(false)
+  useLayoutEffect(() => {
+    // The other cover is in place: carry on from the opposite edge, which looks the same.
+    if (waiting.current && group.current) group.current.rotation.y -= Math.PI
+    waiting.current = false
+    invalidate()
+  }, [cover])
+  const [reducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const turning = active && !reducedMotion
+  useEffect(() => invalidate(), [turning])
+  useFrame((_, delta) => {
+    const current = group.current
+    if (!current) return
+    // A long frame (page images being drawn) must not make it jump.
+    const step = Math.min(delta, 1 / 30)
+    if (turning) {
+      if (waiting.current) return
+      const held = paused || pointers.current.size > 0
+      speed.current = held ? 0 : Math.min(1, speed.current + step / 1.5)
+      if (swing) {
+        swingPhase.current += (speed.current * step * 2 * Math.PI) / SWING_SECONDS
+        current.rotation.y = SWING_ANGLE * Math.sin(swingPhase.current)
+        invalidate()
+        return
+      }
+      const angle = current.rotation.y + (speed.current * step * 2 * Math.PI) / SPIN_SECONDS
+      current.rotation.y = angle
+      if (angle >= Math.PI / 2) {
+        waiting.current = true
+        onOtherCover()
+        return
+      }
+      invalidate()
+      return
+    }
+    waiting.current = false
+    speed.current = 0
+    swingPhase.current = 0
+    if (current.rotation.y === 0) return
+    const next = current.rotation.y * (1 - Math.min(1, step * 7))
+    current.rotation.y = Math.abs(next) < 0.0005 ? 0 : next
+    invalidate()
+  })
+  return <group ref={group}>{children}</group>
+}
+
+/** Leans its children back by `angle` (radians around x), smoothly. */
+function Tilt({
+  angle,
+  groupRef,
+  children,
+}: {
+  angle: number
+  groupRef: RefObject<Group | null>
+  children: ReactNode
+}) {
+  const group = useRef<Group>(null)
+  useImperativeHandle<Group | null, Group | null>(groupRef, () => group.current, [])
   useFrame((_, delta) => {
     const current = group.current
     if (!current) return
@@ -342,6 +505,55 @@ function Tilt({ angle, children }: { angle: number; children: ReactNode }) {
       {children}
     </group>
   )
+}
+
+/** How long turning the closed magazine over takes, in seconds. */
+const TURNOVER_SECONDS = 0.9
+
+/**
+ * Turns the closed magazine over to its other cover. `onHalfway` is called when it is
+ * edge-on: the caller then shows the other cover and clears `to`, and the second half
+ * of the turn brings that cover round to the reader.
+ */
+function Turnover({
+  to,
+  lift,
+  onHalfway,
+  children,
+}: {
+  to: 'front' | 'back' | null
+  /** Raise the magazine while it turns, so it doesn't cut through the table. */
+  lift: boolean
+  onHalfway: () => void
+  children: ReactNode
+}) {
+  const group = useRef<Group>(null)
+  const turn = useRef({ progress: 1, direction: 1, waiting: false })
+  useLayoutEffect(() => {
+    if (to) turn.current = { progress: 0, direction: to === 'front' ? -1 : 1, waiting: false }
+    else turn.current.waiting = false
+    invalidate()
+  }, [to])
+  useFrame((_, delta) => {
+    const current = group.current
+    const state = turn.current
+    if (!current || state.progress >= 1 || state.waiting) return
+    const before = state.progress
+    state.progress = Math.min(1, before + Math.min(delta, 1 / 30) / TURNOVER_SECONDS)
+    if (before < 0.5 && state.progress >= 0.5) {
+      // Hold edge-on until the other cover is in place.
+      state.progress = 0.5
+      state.waiting = true
+      onHalfway()
+    }
+    const angle = easeInOut(state.progress) * Math.PI
+    // From halfway on it is the other cover, coming from the opposite side.
+    const facing = state.progress > 0.5 ? angle - Math.PI : angle
+    current.rotation.y = state.progress >= 1 ? 0 : state.direction * facing
+    current.position.z = lift ? (Math.sin(angle) * PAGE_W) / 2 : 0
+    invalidate()
+  })
+  return <group ref={group}>{children}</group>
 }
 
 /** A plain table top under the magazine, with its shadow at `shadow` strength. */
@@ -369,16 +581,20 @@ function easeInOut(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 }
 
-function ShiftX({ x, children }: { x: number; children: ReactNode }) {
+function ShiftX({ x, closed, children }: { x: number; closed: boolean; children: ReactNode }) {
   const group = useRef<Group>(null)
   // The slide in progress: where it started, where it goes, and how far along it is.
   const slide = useRef({ from: x, to: x, progress: 1 })
-  useEffect(() => {
+  const wasClosed = useRef(closed)
+  useLayoutEffect(() => {
     const current = group.current
+    // Turned over from one cover to the other: already in the middle, so no slide.
+    if (current && closed && wasClosed.current) current.position.x = x
+    wasClosed.current = closed
     const from = current ? current.position.x : x
     slide.current = { from, to: x, progress: from === x ? 1 : 0 }
     invalidate()
-  }, [x])
+  }, [x, closed])
   useFrame((_, delta) => {
     const current = group.current
     const state = slide.current

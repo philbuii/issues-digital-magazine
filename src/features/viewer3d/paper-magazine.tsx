@@ -137,6 +137,9 @@ export function PaperMagazine({
   useLayoutEffect(() => {
     latest.current = { view, onViewChange, leafCount, singlePage, onCoverRendered }
   })
+  // The page of a jump from cover to cover: the magazine reports it a frame later, when the
+  // view may have moved on, so that report must not be taken for a turn by the reader.
+  const jumpedTo = useRef<number | null>(null)
   useEffect(() => {
     function onPageChange(event: { detail: PageChangeDetail }) {
       const {
@@ -146,6 +149,7 @@ export function PaperMagazine({
         singlePage: single,
       } = latest.current
       const page = event.detail.page
+      if (page === jumpedTo.current) return
       if (page === pageForView(current, count, single)) return
       change(viewForPage(page, count, single))
     }
@@ -165,10 +169,21 @@ export function PaperMagazine({
     if (magazine.page === targetPage) return
     const lastPage = leafCount * 2 - 1
     const isClosed = (page: number) => page <= 0 || page >= lastPage
+    // From cover to cover the whole magazine is turned over, so no pages turn.
+    if (
+      (magazine.page <= 0 && targetPage >= lastPage) ||
+      (magazine.page >= lastPage && targetPage <= 0)
+    ) {
+      jumpedTo.current = targetPage
+      magazine.goTo(targetPage, { animate: false })
+      invalidate()
+      return
+    }
     // Opening a spread: the magazine first glides to the middle, then the cover turns.
     const delay =
       !singlePage && isClosed(magazine.page) && !isClosed(targetPage) ? OPEN_DELAY_MS : 0
     const timer = window.setTimeout(() => {
+      jumpedTo.current = null
       magazine.goTo(targetPage, { animate: true })
       invalidate()
     }, delay)

@@ -28,7 +28,7 @@ function useNearScreen<T extends Element>(): [RefObject<T | null>, boolean] {
 
 /**
  * The example issue floating freely in the 3D reader, for the public landing page:
- * no login, nothing loaded from the database. Visitors can turn the pages, with the
+ * no login, nothing loaded from the database. It turns slowly until opened. Visitors can turn the pages, with the
  * reader's paper sound. It has no frame or background of its own, so it can be placed
  * anywhere; size it with `className` (it fills its box).
  */
@@ -54,6 +54,7 @@ export function DemoMagazine({ className }: { className?: string }) {
             singlePage={singlePage}
             quality="full"
             embedded
+            spin
             sound
           />
         </Suspense>
