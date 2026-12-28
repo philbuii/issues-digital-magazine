@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isTurnover, oppositeCover, stepView, viewLabel, type BookView } from './book-view'
+import {
+  isSeenFromBehind,
+  isTurnover,
+  oppositeCover,
+  stepView,
+  viewLabel,
+  type BookView,
+} from './book-view'
 
 const view = (flipped: number, side: BookView['side'] = 'left'): BookView => ({ flipped, side })
 
@@ -70,5 +77,25 @@ describe('viewLabel', () => {
     expect(viewLabel(view(4), true, 4)).toBe('Back cover')
     expect(viewLabel(view(1), false, 4)).toBe('Pages 2–3')
     expect(viewLabel(view(2, 'right'), true, 4)).toBe('Page 5')
+  })
+})
+
+describe('isSeenFromBehind', () => {
+  it('is true once the reader has gone past the edge, on either side', () => {
+    expect(isSeenFromBehind(0, 0)).toBe(false)
+    expect(isSeenFromBehind(0, 1.5)).toBe(false)
+    expect(isSeenFromBehind(0, 1.7)).toBe(true)
+    expect(isSeenFromBehind(0, -1.7)).toBe(true)
+  })
+
+  it('counts how far the magazine itself has turned', () => {
+    expect(isSeenFromBehind(1, 2)).toBe(false)
+    expect(isSeenFromBehind(1, -1)).toBe(true)
+  })
+
+  it('is settled after moving to the opposite side, so it cannot flicker', () => {
+    const azimuth = Math.PI / 2 + 0.02
+    expect(isSeenFromBehind(0, azimuth)).toBe(true)
+    expect(isSeenFromBehind(0, azimuth - Math.PI)).toBe(false)
   })
 })

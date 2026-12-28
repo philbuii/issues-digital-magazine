@@ -45,6 +45,15 @@ export function oppositeCover(view: BookView, leafCount: number): BookView | nul
   return view.flipped >= leafCount ? CLOSED_VIEW : null
 }
 
+/**
+ * Whether the reader sees the far side of the magazine: it is turned by `spin` and the
+ * reader has gone `azimuth` round it (radians). Exactly edge-on doesn't count yet, so the
+ * answer can't flicker there.
+ */
+export function isSeenFromBehind(spin: number, azimuth: number): boolean {
+  return Math.cos(spin - azimuth) < -0.01
+}
+
 /** Whether going from one view to the other means turning the closed magazine over. */
 export function isTurnover(from: BookView, to: BookView, leafCount: number): boolean {
   if (leafCount <= 0) return false
