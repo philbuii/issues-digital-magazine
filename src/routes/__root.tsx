@@ -1,6 +1,13 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import {
+  HeadContent,
+  Outlet,
+  ScriptOnce,
+  Scripts,
+  createRootRouteWithContext,
+} from '@tanstack/react-router'
+import { useEffect, type ReactNode } from 'react'
+import { THEME_SCRIPT, watchTheme } from '~/lib/theme'
 import appCss from '~/styles/app.css?url'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -24,6 +31,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext()
+  useEffect(() => watchTheme(), [])
   return (
     <RootDocument>
       <QueryClientProvider client={queryClient}>
@@ -35,11 +43,13 @@ function RootComponent() {
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    // The theme script sets the `dark` class before React takes over.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="min-h-screen antialiased">
+        <ScriptOnce>{THEME_SCRIPT}</ScriptOnce>
         {children}
         <Scripts />
       </body>

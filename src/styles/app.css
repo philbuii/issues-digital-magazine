@@ -33,6 +33,31 @@
   /* 3D magazine: paper color of blank pages and page edges. */
   --magazine-paper: oklch(0.975 0.006 85);
   --magazine-table: oklch(0.86 0.012 75);
+  color-scheme: light;
+}
+
+/* Dark mode (see src/lib/theme.ts). The magazine's paper keeps its color: it is an object. */
+.dark {
+  --background: oklch(0.147 0.004 49.25);
+  --foreground: oklch(0.985 0.001 106.423);
+  --card: oklch(0.216 0.006 56.043);
+  --card-foreground: oklch(0.985 0.001 106.423);
+  --popover: oklch(0.216 0.006 56.043);
+  --popover-foreground: oklch(0.985 0.001 106.423);
+  --primary: oklch(0.923 0.003 48.717);
+  --primary-foreground: oklch(0.216 0.006 56.043);
+  --secondary: oklch(0.268 0.007 34.298);
+  --secondary-foreground: oklch(0.985 0.001 106.423);
+  --muted: oklch(0.268 0.007 34.298);
+  --muted-foreground: oklch(0.709 0.01 56.259);
+  --accent: oklch(0.268 0.007 34.298);
+  --accent-foreground: oklch(0.985 0.001 106.423);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.553 0.013 58.071);
+  --magazine-table: oklch(0.32 0.01 60);
+  color-scheme: dark;
 }
 
 @theme inline {
