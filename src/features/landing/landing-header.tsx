@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
+import { ThemeToggle } from '~/components/theme-toggle'
 import { Button } from '~/components/ui/button'
 
 /**
- * The landing page's header: the logo on the left, log in and invite requests on the
- * right. Sticky, with a frosted-glass background, so the page shows through it.
+ * The landing page's header: the logo on the left, light/dark, log in and invite
+ * requests on the right. Sticky, with a frosted-glass background, so the page shows through it.
  */
 export function LandingHeader() {
   return (
@@ -20,6 +21,7 @@ export function LandingHeader() {
           />
         </Link>
         <nav className="flex items-center gap-2">
+          <ThemeToggle />
           <Button asChild variant="ghost" size="sm">
             <Link to="/login">Log in</Link>
           </Button>

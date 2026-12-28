@@ -4,6 +4,7 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -11,6 +12,7 @@ import {
   type RefObject,
 } from 'react'
 import type { Group } from 'three'
+import { useTheme } from '~/lib/theme'
 import { CenterStaples, Spine } from './binding'
 import { bindingFor, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf } from './book-layout'
@@ -133,8 +135,12 @@ export default function Magazine3D({
   const [paperColor] = useState(() =>
     readCssColor(MAGAZINE_STYLE.paperToken, MAGAZINE_STYLE.paperFallback),
   )
-  const [tableColor] = useState(() =>
-    readCssColor(MAGAZINE_STYLE.tableToken, MAGAZINE_STYLE.tableFallback),
+  // Read again when the theme changes: the table is darker in dark mode.
+  const theme = useTheme()
+  const tableColor = useMemo(
+    () => readCssColor(MAGAZINE_STYLE.tableToken, MAGAZINE_STYLE.tableFallback),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the CSS token depends on the theme
+    [theme],
   )
 
   const rigRef = useRef<CameraRigApi | null>(null)

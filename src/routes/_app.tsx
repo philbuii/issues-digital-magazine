@@ -1,6 +1,7 @@
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '~/components/ui/button'
+import { ThemeToggle } from '~/components/theme-toggle'
 import { LegalLinks } from '~/features/legal/legal-links'
 import { getCurrentUser } from '~/lib/auth'
 import { getSupabaseBrowserClient } from '~/lib/supabase/client'
@@ -68,6 +69,7 @@ function AppLayout() {
           >
             {user.email ?? 'Account'}
           </Link>
+          <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>
             Log out
           </Button>
