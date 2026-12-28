@@ -16,7 +16,7 @@ import { useTheme } from '~/lib/theme'
 import { CenterStaples, Spine } from './binding'
 import { bindingFor, PAGE_W, SHEET_GAP } from './book-geometry'
 import type { Leaf } from './book-layout'
-import { isTurnover, oppositeCover, stepView, type BookView } from './book-view'
+import { isSeenFromBehind, isTurnover, oppositeCover, stepView, type BookView } from './book-view'
 import { CAMERA_FOV, fitDistance } from './camera-fit'
 import { CameraRig, type CameraRigApi } from './camera-rig'
 import {
@@ -144,7 +144,6 @@ export default function Magazine3D({
   )
 
   const rigRef = useRef<CameraRigApi | null>(null)
-  const tiltRef = useRef<Group>(null)
   const spinRef = useRef<Group>(null)
   const gesture = useRef<Gesture | null>(null)
   const pointers = useRef(new Set<number>())
@@ -178,13 +177,8 @@ export default function Magazine3D({
     [],
   )
 
-  function isSeenFromBehind(): boolean {
-    const angle = (spinRef.current?.rotation.y ?? 0) - (rigRef.current?.azimuth() ?? 0)
-    return Math.cos(angle) < 0
-  }
-
-  /** The spinning magazine is edge-on: from here on its other cover is the one in view. */
-  function onSpunToOtherCover() {
+  /** The closed magazine is edge-on: from here on its other cover is the one in view. */
+  function showOtherCover() {
     const other = oppositeCover(shown, count)
     if (!other) return
     setShown(other)
@@ -227,16 +221,6 @@ export default function Magazine3D({
       tapTimer.current = setTimeout(() => {
         tapTimer.current = null
         const { view: v, singlePage: single, count: n, onViewChange: change } = latest.current
-        const other = oppositeCover(v, n)
-        if (other && !turnTo && stage === 'front' && isSeenFromBehind()) {
-          // The reader went round to the other cover: turn pages from that one. Swapping
-          // the covers, the camera's side and the lean together looks the same.
-          rigRef.current?.goOpposite()
-          if (tiltRef.current) tiltRef.current.rotation.x *= -1
-          setShown(other)
-          change(stepView(other, direction, single, n))
-          return
-        }
         const next = stepView(v, direction, single, n)
         if (next.flipped !== v.flipped || next.side !== v.side) change(next)
       }, TAP_DELAY_MS)
@@ -291,8 +275,15 @@ export default function Magazine3D({
           apiRef={rigRef}
           embedded={embedded}
         />
+        <FaceReader
+          enabled={closed && turnTo === null}
+          cover={shown.flipped <= 0 ? 'front' : 'back'}
+          onOtherCover={showOtherCover}
+          rigRef={rigRef}
+          spinRef={spinRef}
+        />
         {/* Tilted back a little, like a magazine held in front of you, or lying on a table. */}
-        <Tilt angle={STAGES[stage].tilt} groupRef={tiltRef}>
+        <Tilt angle={STAGES[stage].tilt} rigRef={rigRef}>
           {stage === 'table' && <Table color={tableColor} shadow={look.shadow} />}
           <Spin
             active={spin && closed}
@@ -300,7 +291,7 @@ export default function Magazine3D({
             paused={zoomed || turnTo !== null}
             pointers={pointers}
             cover={shown.flipped <= 0 ? 'front' : 'back'}
-            onOtherCover={onSpunToOtherCover}
+            onOtherCover={showOtherCover}
             groupRef={spinRef}
           >
             <Turnover
@@ -365,7 +356,7 @@ function Lights({
   return (
     <>
       <hemisphereLight args={['#fffdf8', '#c2bba9', look.sky]} />
-      {/* From behind, for the back of a closed magazine turned around. */}
+      {/* From behind, for the far side of a sheet while it turns. */}
       <directionalLight position={[1, 2, -6]} intensity={0.6} />
       <directionalLight
         position={SUN_DIRECTION}
@@ -480,28 +471,68 @@ function Spin({
   return <group ref={group}>{children}</group>
 }
 
-/** Leans its children back by `angle` (radians around x), smoothly. */
+/**
+ * Keeps the cover in view on the sunlit side. The light stands in front of the magazine, so
+ * when the reader drags a closed magazine round to its back, the other cover is brought to
+ * the front and the camera moves to the opposite side. That looks the same, except that
+ * both covers get the same light and gloss.
+ */
+function FaceReader({
+  enabled,
+  cover,
+  onOtherCover,
+  rigRef,
+  spinRef,
+}: {
+  enabled: boolean
+  /** The cover on the sunlit side. */
+  cover: 'front' | 'back'
+  /** Called when the reader has gone round: the caller then shows the other cover. */
+  onOtherCover: () => void
+  rigRef: RefObject<CameraRigApi | null>
+  spinRef: RefObject<Group | null>
+}) {
+  const waiting = useRef(false)
+  useLayoutEffect(() => {
+    // The other cover is in place: move the camera along with it.
+    if (waiting.current) rigRef.current?.goOpposite()
+    waiting.current = false
+  }, [cover, rigRef])
+  useFrame(() => {
+    if (!enabled || waiting.current) return
+    const spin = spinRef.current?.rotation.y ?? 0
+    if (!isSeenFromBehind(spin, rigRef.current?.azimuth() ?? 0)) return
+    waiting.current = true
+    onOtherCover()
+  })
+  return null
+}
+
+/**
+ * Leans its children away from the reader by `angle` (radians), smoothly. The lean follows
+ * the reader round the magazine: upright seen from the side, and away from them again
+ * seen from the other side.
+ */
 function Tilt({
   angle,
-  groupRef,
+  rigRef,
   children,
 }: {
   angle: number
-  groupRef: RefObject<Group | null>
+  rigRef: RefObject<CameraRigApi | null>
   children: ReactNode
 }) {
   const group = useRef<Group>(null)
-  useImperativeHandle<Group | null, Group | null>(groupRef, () => group.current, [])
+  const lean = useRef(angle)
   useFrame((_, delta) => {
     const current = group.current
     if (!current) return
-    const from = -current.rotation.x
-    if (Math.abs(angle - from) < 0.0005) {
-      current.rotation.x = -angle
-      return
+    if (Math.abs(angle - lean.current) < 0.0005) lean.current = angle
+    else {
+      lean.current += (angle - lean.current) * Math.min(1, delta * 4)
+      invalidate()
     }
-    current.rotation.x = -(from + (angle - from) * Math.min(1, delta * 4))
-    invalidate()
+    current.rotation.x = -lean.current * Math.cos(rigRef.current?.azimuth() ?? 0)
   })
   useEffect(() => invalidate(), [angle])
   // Set once: afterwards only the frame loop turns it, so a new angle eases over.
