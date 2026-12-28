@@ -9,7 +9,7 @@ import type { BookSpread } from './book-layout'
  */
 
 // Design units: a spread is 1680 × 1188, each page 840 wide.
-const PAGE = 840
+export const PAGE = 840
 
 const at = (object: DesignObject): DesignObject => ({
   originX: 'left',
@@ -18,17 +18,17 @@ const at = (object: DesignObject): DesignObject => ({
   ...object,
 })
 
-const rect = (left: number, top: number, width: number, height: number, fill: string) =>
+export const rect = (left: number, top: number, width: number, height: number, fill: string) =>
   at({ type: 'Rect', left, top, width, height, fill })
 
-const circle = (left: number, top: number, radius: number, fill: string) =>
+export const circle = (left: number, top: number, radius: number, fill: string) =>
   at({ type: 'Circle', left, top, radius, fill })
 
 /**
  * A picture `width` design units wide, from a file in `public/example/` that is
  * `pixels` = [width, height] large.
  */
-const picture = (
+export const picture = (
   file: string,
   left: number,
   top: number,
@@ -46,7 +46,7 @@ const picture = (
     scaleY: width / pixels[0],
   })
 
-const text = (
+export const text = (
   left: number,
   top: number,
   width: number,
@@ -69,6 +69,8 @@ const text = (
   })
 
 const ORANGE = '#ff7b00'
+
+// `rect`, `circle`, `picture` and `text` are also used by the landing page's feature spreads.
 
 const cover: Design = {
   background: '#000000',

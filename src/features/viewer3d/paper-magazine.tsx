@@ -140,6 +140,9 @@ export function PaperMagazine({
   // The page of a jump from cover to cover: the magazine reports it a frame later, when the
   // view may have moved on, so that report must not be taken for a turn by the reader.
   const jumpedTo = useRef<number | null>(null)
+  // The page it is leafing to. It reports every page it passes on the way, and those reports
+  // must not be taken for turns by the reader either, or a jump over several pages stops short.
+  const leafingTo = useRef<number | null>(null)
   useEffect(() => {
     function onPageChange(event: { detail: PageChangeDetail }) {
       const {
@@ -150,15 +153,26 @@ export function PaperMagazine({
       } = latest.current
       const page = event.detail.page
       if (page === jumpedTo.current) return
+      if (leafingTo.current !== null) {
+        if (page === leafingTo.current) leafingTo.current = null
+        return
+      }
       if (page === pageForView(current, count, single)) return
       change(viewForPage(page, count, single))
     }
     function onChange() {
       invalidate()
     }
+    // Taking hold of a page ends the leafing: from here on the reader turns the pages.
+    function onPointerDown() {
+      leafingTo.current = null
+    }
+    const element = magazine.domElement
+    element.addEventListener('pointerdown', onPointerDown)
     magazine.addEventListener('pagechange', onPageChange)
     magazine.addEventListener('change', onChange)
     return () => {
+      element.removeEventListener('pointerdown', onPointerDown)
       magazine.removeEventListener('pagechange', onPageChange)
       magazine.removeEventListener('change', onChange)
     }
@@ -175,6 +189,7 @@ export function PaperMagazine({
       (magazine.page >= lastPage && targetPage <= 0)
     ) {
       jumpedTo.current = targetPage
+      leafingTo.current = null
       magazine.goTo(targetPage, { animate: false })
       invalidate()
       return
@@ -184,6 +199,7 @@ export function PaperMagazine({
       !singlePage && isClosed(magazine.page) && !isClosed(targetPage) ? OPEN_DELAY_MS : 0
     const timer = window.setTimeout(() => {
       jumpedTo.current = null
+      leafingTo.current = targetPage
       magazine.goTo(targetPage, { animate: true })
       invalidate()
     }, delay)

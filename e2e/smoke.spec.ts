@@ -33,7 +33,7 @@ test('an expired reset link explains itself and offers a new one', async ({ page
 
 test('home page links to the invite request page', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Request an invite' }).click()
+  await page.getByRole('link', { name: 'Request an invite' }).first().click()
   await expect(page).toHaveURL(/\/request-invite$/)
   await expect(page.getByLabel('Name')).toBeVisible()
 })
@@ -60,4 +60,20 @@ test('landing page shows the example magazine', async ({ page }) => {
   await demo.scrollIntoViewIfNeeded()
   await expect(demo.locator('canvas')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('scrolling the landing page turns the magazine to the matching spread', async ({ page }) => {
+  await page.goto('/')
+  const demo = page.getByRole('region', { name: 'Example magazine' })
+  await expect(demo).toHaveAttribute('data-step', '0')
+  await page.getByRole('heading', { name: 'Hidden until it’s out' }).scrollIntoViewIfNeeded()
+  await expect(demo).toHaveAttribute('data-step', '2')
+  await expect(demo).toBeInViewport()
+
+  // A jump over several spreads arrives, instead of stopping at one in between.
+  await expect(demo.locator('canvas')).toBeVisible()
+  await page.getByRole('heading', { name: 'Talk about it' }).scrollIntoViewIfNeeded()
+  await expect(demo).toHaveAttribute('data-step', '5')
+  await page.waitForTimeout(1500)
+  await expect(demo).toHaveAttribute('data-step', '5')
 })

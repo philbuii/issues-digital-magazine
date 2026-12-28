@@ -60,6 +60,12 @@ export interface Magazine3DProps {
   embedded?: boolean
   /** While closed, turn slowly around the upright axis (with `singlePage`: sway). */
   spin?: boolean
+  /**
+   * The page around it decides which spread is open (the landing page, by scrolling).
+   * Closed, it can't be dragged round to the other cover and only sways with `spin`;
+   * double-click doesn't zoom.
+   */
+  guided?: boolean
 }
 
 export type Magazine3DStage = 'front' | 'table'
@@ -112,6 +118,7 @@ export default function Magazine3D({
   look = DEFAULT_LOOK,
   embedded = false,
   spin = false,
+  guided = false,
 }: Magazine3DProps) {
   const [lowEnd, setLowEnd] = useState(isLowEndDevice)
   const tier: Tier = quality === 'preview' ? 'preview' : lowEnd ? 'low' : 'full'
@@ -248,7 +255,7 @@ export default function Magazine3D({
 
   return (
     <div
-      className={`h-full w-full select-none ${embedded ? EMBEDDED_TOUCH : 'touch-none'} ${closed ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+      className={`h-full w-full select-none ${embedded ? EMBEDDED_TOUCH : 'touch-none'} ${closed && !guided ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -266,7 +273,8 @@ export default function Magazine3D({
         <Lights shadows={detail.shadows} preview={tier === 'preview'} look={look} />
         {tier === 'full' && <FrameBudget onSlow={() => setLowEnd(true)} />}
         <CameraRig
-          singlePage={singlePage}
+          // Guided, the closed magazine is framed on its own, so it isn't tiny on a phone.
+          singlePage={singlePage || (guided && closed)}
           heightScale={STAGES[stage].heightScale * (spin && closed ? SPIN_ROOM : 1)}
           widthScale={STAGES[stage].widthScale}
           closed={closed}
@@ -274,6 +282,7 @@ export default function Magazine3D({
           onZoomedChange={setZoomed}
           apiRef={rigRef}
           embedded={embedded}
+          rotatable={!guided}
         />
         <FaceReader
           enabled={closed && turnTo === null}
@@ -287,7 +296,7 @@ export default function Magazine3D({
           {stage === 'table' && <Table color={tableColor} shadow={look.shadow} />}
           <Spin
             active={spin && closed}
-            swing={singlePage}
+            swing={singlePage || guided}
             paused={zoomed || turnTo !== null}
             pointers={pointers}
             cover={shown.flipped <= 0 ? 'front' : 'back'}
@@ -311,7 +320,9 @@ export default function Magazine3D({
                   inputEnabled={!closed && !zoomed}
                   detail={detail}
                   paperColor={paperColor}
-                  onDoubleClick={(point) => rigRef.current?.toggleZoom(point)}
+                  onDoubleClick={(point) => {
+                    if (!guided) rigRef.current?.toggleZoom(point)
+                  }}
                   onCoverRendered={(canvas) => setSpineColor(edgeColor(canvas, paperColor))}
                   look={look}
                 />
