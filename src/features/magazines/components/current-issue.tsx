@@ -142,7 +142,7 @@ export function CurrentIssue({
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/look/$magazineId" params={{ magazineId: magazine.id }}>
+            <Link to="/look/$issueId" params={{ issueId: issue.id }}>
               Reader look
             </Link>
           </Button>

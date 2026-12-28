@@ -30,7 +30,7 @@ function ReaderPage() {
   const sound = useSoundEnabled()
   const [stage, setStage] = useState<Magazine3DStage>('front')
 
-  const look = useMemo(() => parseLook(issue.data?.magazines?.reader_look), [issue.data])
+  const look = useMemo(() => parseLook(issue.data?.reader_look), [issue.data])
 
   const leaves = useMemo(() => {
     if (!issue.data || !spreads.data) return []
