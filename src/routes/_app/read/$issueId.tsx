@@ -6,13 +6,7 @@ import { Button } from '~/components/ui/button'
 import { issueQuery, publishedSpreadsQuery } from '~/features/magazines/api'
 import { parseTableOfContents } from '~/features/magazines/table-of-contents'
 import { buildLeaves, flippedForSpread, spreadForFlipped } from '~/features/viewer3d/book-layout'
-import {
-  CLOSED_VIEW,
-  isAtEnd,
-  stepView,
-  viewLabel,
-  type BookView,
-} from '~/features/viewer3d/book-view'
+import { CLOSED_VIEW, stepView, viewLabel, type BookView } from '~/features/viewer3d/book-view'
 import type { Magazine3DStage } from '~/features/viewer3d/magazine-3d'
 import { parseLook } from '~/features/viewer3d/look'
 import { setSoundEnabled, useSoundEnabled } from '~/features/viewer3d/paper-sound'
@@ -170,7 +164,6 @@ function ReaderPage() {
             variant="ghost"
             size="sm"
             onClick={() => setView((v) => stepView(v, -1, singlePage, leaves.length))}
-            disabled={isAtEnd(view, -1, singlePage, leaves.length)}
           >
             ← <span className="hidden sm:inline">Previous</span>
           </Button>
@@ -179,7 +172,6 @@ function ReaderPage() {
             variant="ghost"
             size="sm"
             onClick={() => setView((v) => stepView(v, 1, singlePage, leaves.length))}
-            disabled={isAtEnd(view, 1, singlePage, leaves.length)}
           >
             <span className="hidden sm:inline">Next</span> →
           </Button>

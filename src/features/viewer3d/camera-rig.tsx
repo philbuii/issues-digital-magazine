@@ -7,6 +7,10 @@ import { fitDistance } from './camera-fit'
 export interface CameraRigApi {
   /** Zooms in on a point, or back out if already zoomed in. */
   toggleZoom: (point: Vector3) => void
+  /** How far the reader has gone round the magazine, in radians (0 = in front of it). */
+  azimuth: () => number
+  /** Moves straight to the opposite side of the magazine. */
+  goOpposite: () => void
 }
 
 /**
@@ -63,6 +67,17 @@ export function CameraRig({
     apiRef.current = {
       toggleZoom(point) {
         goal.current = zoomed ? home() : home(point.clone(), 0.42)
+        invalidate()
+      },
+      azimuth: () => controls.current?.getAzimuthalAngle() ?? 0,
+      goOpposite() {
+        const control = controls.current
+        if (!control) return
+        goal.current = null
+        for (const point of [camera.position, control.target]) {
+          point.set(-point.x, point.y, -point.z)
+        }
+        control.update()
         invalidate()
       },
     }
