@@ -37,7 +37,10 @@ export const Route = createFileRoute('/auth/confirm')({
       const { error } = await getSupabaseBrowserClient().auth.verifyOtp({ token_hash, type })
       if (!error) throw redirect({ href: target })
     }
-    throw redirect({ to: '/login', search: { redirect: target } })
+    throw redirect({
+      to: '/login',
+      search: { redirect: target, expired: type === 'recovery' ? 'reset' : 'link' },
+    })
   },
   component: () => <p className="text-muted-foreground p-6 text-sm">Logging you in…</p>,
 })

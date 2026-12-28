@@ -25,6 +25,12 @@ test('sign-in page renders', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('an expired reset link explains itself and offers a new one', async ({ page }) => {
+  await page.goto('/login?redirect=%2Fset-password&expired=reset')
+  await expect(page.getByRole('alert')).toContainText('expired or was already used')
+  await expect(page.getByRole('button', { name: 'Send reset link' })).toBeVisible()
+})
+
 test('home page links to the invite request page', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Request an invite' }).click()

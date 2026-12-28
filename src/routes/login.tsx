@@ -13,6 +13,14 @@ import { getSupabaseBrowserClient } from '~/lib/supabase/client'
 
 type Mode = 'sign-in' | 'magic-link' | 'reset' | 'sign-up'
 
+/** Set by /auth/confirm when an email link no longer works. */
+type ExpiredLink = 'link' | 'reset'
+
+const EXPIRED_LINK_MESSAGES: Record<ExpiredLink, string> = {
+  link: 'This link has expired or was already used. Log in or request a new one.',
+  reset: 'This reset link has expired or was already used. Request a new one below.',
+}
+
 /**
  * Social sign-in buttons. Off during the friends-only phase: new accounts need an invite,
  * and Google/Apple would add a third party to the privacy policy. To bring one back, add
@@ -22,14 +30,18 @@ const SOCIAL_PROVIDERS: readonly { id: 'google' | 'apple'; label: string }[] = [
 
 export const Route = createFileRoute('/login')({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
-    typeof search.redirect === 'string' ? { redirect: search.redirect } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { redirect?: string; expired?: ExpiredLink } => ({
+    ...(typeof search.redirect === 'string' ? { redirect: search.redirect } : {}),
+    ...(search.expired === 'link' || search.expired === 'reset' ? { expired: search.expired } : {}),
+  }),
   head: () => ({ meta: [{ title: 'Log in · Issues' }] }),
   component: LoginPage,
 })
 
 function LoginPage() {
-  const { redirect } = Route.useSearch()
+  const { redirect, expired } = Route.useSearch()
   const target = safeRedirectPath(redirect)
   const navigate = useNavigate()
   // On the way to a magazine invite (/join/<code>), that code may also create an account.
@@ -40,11 +52,11 @@ function LoginPage() {
   })
   const canSignUp = joinCode !== undefined && joinInvite.data === true
 
-  const [mode, setMode] = useState<Mode>('sign-in')
+  const [mode, setMode] = useState<Mode>(expired === 'reset' ? 'reset' : 'sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(expired ? EXPIRED_LINK_MESSAGES[expired] : null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const callbackUrl = (to: string) =>
