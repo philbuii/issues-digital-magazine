@@ -103,7 +103,7 @@ export function issueQuery(issueId: string) {
       unwrap(
         await db()
           .from('issues')
-          .select('*, magazines(id, title, owner_id, type, reader_look)')
+          .select('*, magazines(id, title, owner_id, type)')
           .eq('id', issueId)
           .single(),
       ),
@@ -186,9 +186,9 @@ export async function renameMagazine(magazineId: string, title: string) {
   check(await db().from('magazines').update({ title }).eq('id', magazineId))
 }
 
-/** Saves the reader look every member and reader of the magazine sees. */
-export async function setMagazineLook(magazineId: string, look: Json) {
-  check(await db().rpc('set_magazine_look', { p_magazine_id: magazineId, p_look: look }))
+/** Saves the reader look of an open issue, for everyone who reads it. */
+export async function setIssueLook(issueId: string, look: Json) {
+  check(await db().rpc('set_issue_look', { p_issue_id: issueId, p_look: look }))
 }
 
 export async function createIssue(magazineId: string) {

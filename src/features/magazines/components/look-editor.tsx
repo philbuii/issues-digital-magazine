@@ -15,26 +15,33 @@ import {
 } from '~/features/viewer3d/look'
 import type { Magazine3DStage } from '~/features/viewer3d/magazine-3d'
 import { isDesignEmpty, parseDesign } from '~/lib/design'
-import { issuesQuery, magazineKeys, mySpreadsQuery, setMagazineLook, type Magazine } from '../api'
+import { issuesQuery, magazineKeys, mySpreadsQuery, setIssueLook, type Issue } from '../api'
 
 const Magazine3D = lazy(() => import('~/features/viewer3d/magazine-3d'))
 
 /**
- * Paper, page turns and light of a magazine's 3D reader, shared by all its readers.
- * Group magazines preview the look on an example issue, so nobody sees another
+ * Paper, page turns and light of one open issue in the 3D reader, shared by all its
+ * readers. Group magazines preview the look on an example issue, so nobody sees another
  * member's pages early; solo magazines use their own newest pages.
  */
-export function LookEditor({ magazine, userId }: { magazine: Magazine; userId: string }) {
+export function LookEditor({
+  issue,
+  solo,
+  userId,
+}: {
+  issue: Issue
+  solo: boolean
+  userId: string
+}) {
   const queryClient = useQueryClient()
-  const saved = useMemo(() => parseLook(magazine.reader_look), [magazine.reader_look])
+  const saved = useMemo(() => parseLook(issue.reader_look), [issue.reader_look])
   const [look, setLook] = useState<MagazineLook>(saved)
   const [view, setView] = useState<BookView>({ ...CLOSED_VIEW, flipped: 1 })
   const [stage, setStage] = useState<Magazine3DStage>('front')
 
-  const solo = magazine.type === 'solo'
-  const issues = useQuery({ ...issuesQuery(magazine.id), enabled: solo })
+  const issues = useQuery({ ...issuesQuery(issue.magazine_id), enabled: solo })
   // The newest published issue, as readers know it; a fresh draft is usually still empty.
-  const latest = issues.data?.find((issue) => issue.status === 'published') ?? issues.data?.[0]
+  const latest = issues.data?.find((other) => other.status === 'published') ?? issues.data?.[0]
   const mine = useQuery({
     ...mySpreadsQuery(latest?.id ?? '', userId),
     enabled: solo && latest !== undefined,
@@ -55,11 +62,11 @@ export function LookEditor({ magazine, userId }: { magazine: Magazine; userId: s
   }, [latest, ownSpreads])
 
   const save = useMutation({
-    mutationFn: () => setMagazineLook(magazine.id, look),
+    mutationFn: () => setIssueLook(issue.id, look),
     onSuccess: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: magazineKeys.detail(magazine.id) }),
-        queryClient.invalidateQueries({ queryKey: ['issues'] }),
+        queryClient.invalidateQueries({ queryKey: magazineKeys.issue(issue.id) }),
+        queryClient.invalidateQueries({ queryKey: magazineKeys.issues(issue.magazine_id) }),
       ]),
   })
 
@@ -102,8 +109,9 @@ export function LookEditor({ magazine, userId }: { magazine: Magazine; userId: s
             <h1 className="font-serif text-2xl tracking-tight">Reader look</h1>
             <p className="text-muted-foreground text-sm">
               {solo
-                ? 'How your magazine looks when it is read.'
-                : 'How everyone reads this magazine. Any member can change it.'}
+                ? `How issue ${issue.number} looks when it is read.`
+                : `How everyone reads issue ${issue.number}. Any member can change it.`}{' '}
+              Other issues keep their own look.
             </p>
           </div>
 

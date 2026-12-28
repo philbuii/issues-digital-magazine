@@ -115,6 +115,7 @@ export type Database = {
           cover_locked_by: string | null
           cover_locked_at: string | null
           created_at: string
+          reader_look: Json
         }
         Insert: {
           id?: string
@@ -361,7 +362,7 @@ export type Database = {
       join_magazine: { Args: { p_code: string }; Returns: string }
       rotate_invite_code: { Args: { p_magazine_id: string }; Returns: string }
       leave_magazine: { Args: { p_magazine_id: string }; Returns: undefined }
-      set_magazine_look: { Args: { p_magazine_id: string; p_look: Json }; Returns: undefined }
+      set_issue_look: { Args: { p_issue_id: string; p_look: Json }; Returns: undefined }
       create_issue: { Args: { p_magazine_id: string }; Returns: string }
       issue_progress: {
         Args: { p_issue_id: string }
