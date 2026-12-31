@@ -34,7 +34,7 @@ npm run format       # Prettier (write)
 npm run typecheck    # tsc --noEmit
 npm test             # Vitest, once
 npm run test:e2e     # Playwright smoke test (builds and previews the app)
-npm run test:db      # migrations + RLS tests against Postgres (needs PG* env vars, see README)
+npm run test:db      # migrations + RLS tests against Postgres (needs PG* env vars, see docs/setup.md)
 npm run build        # production build
 npm run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 ```
