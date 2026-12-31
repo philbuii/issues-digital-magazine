@@ -4,6 +4,9 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { applyPreviewEnv } from './src/lib/staging-env'
+
+applyPreviewEnv(process.env)
 
 export default defineConfig({
   environments: {

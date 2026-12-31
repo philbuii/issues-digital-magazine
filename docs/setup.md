@@ -70,6 +70,28 @@ E2E_FULL_FLOW=1 npm run test:e2e -- full-flow
 `PGPASSWORD`); with the local Supabase running: `PGHOST=127.0.0.1 PGPORT=54322 PGUSER=postgres
 PGPASSWORD=postgres npm run test:db`. CI runs it on every PR.
 
+### Staging (PR previews)
+
+PR previews run against their own Supabase project, `issues-digital-magazine-staging`
+(Frankfurt), so testing a change never touches real users. `src/lib/staging-env.ts` holds its
+URL and publishable key; `vite.config.ts` applies them to every Cloudflare build that is not
+`main`. Production keeps using the Cloudflare build variables.
+
+- **Database changes:** apply a new migration to staging first, test it in the PR preview, then
+  apply it to production, then merge. Migrations should only add things; remove old columns and
+  functions in a later PR, once no live version uses them.
+- **Sample data:** `supabase/seed/staging.sql` creates four made-up accounts (`anna@`, `ben@`,
+  `clara@` and `david@example.com`; Anna is the admin) with magazines, issues, comments and
+  invites. In the staging project's SQL Editor, run it together with this first line:
+  `select set_config('seed.password', '<password for all four>', false);`
+  It refuses to run on a database that already has users.
+- **Reset:** on staging only, run `delete from auth.users;` (this deletes every account with its
+  magazines), then seed again.
+- **Auth settings** are per project and not part of the migrations: repeat Supabase steps 4 and 7
+  below for staging (URL configuration with the preview URL, and the sign-up hook).
+- The free plan pauses a project after a week without use. Previews then can't log in until you
+  press **Restore** in the Supabase dashboard.
+
 ## One-time setup (cloud accounts)
 
 These steps need your own accounts, so they are not automated. No secrets go in the repo.
@@ -132,12 +154,7 @@ These steps need your own accounts, so they are not automated. No secrets go in 
 4. Under **Settings → Build → Variables**, add `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_PUBLISHABLE_KEY` (they are baked in at build time). Copy them from
    Infisical `prod`; they are public, so a manual copy is fine.
-   Worker Previews (PR previews) have their own build settings and don't inherit
-   production's: add the same two variables to the **Preview** build variables too. Each
-   preview copies those settings when it is created, so a preview made before you added
-   them needs the variables set on it (or `?patch_existing_previews=true` via the API) and
-   a rebuild. Without them the preview's login fails with
-   `Missing public env var for "supabaseUrl"`.
+   PR previews don't need them: they always use staging (see "Staging (PR previews)" above).
 5. Runtime secrets for the Worker (`RESEND_API_KEY`, `INVITE_NOTIFY_EMAIL`, see Supabase step 7) come from Infisical's **Cloudflare Workers** secret
    sync (`prod` → Worker `issues-digital-magazine`), not from `wrangler secret put`.
 
