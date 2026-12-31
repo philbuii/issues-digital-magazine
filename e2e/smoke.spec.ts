@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Runs without a database in CI, so it covers what renders without one. The full flow
-// from the plan (log in, edit, publish, flip) needs a Supabase project; see README.
+// from the plan (log in, edit, publish, flip) needs a Supabase project; see docs/setup.md.
 test('home page renders on the server and hydrates', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
