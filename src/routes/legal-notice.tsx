@@ -49,6 +49,15 @@ function LegalNoticePage() {
           remove unlawful content.
         </p>
       </section>
+
+      <section>
+        <h2>Open-source software</h2>
+        <p>
+          Issues is built with open-source software. Page turns in the 3D reader are powered by{' '}
+          <a href="https://github.com/dmtrbrl/leafthrough">leafthrough</a> by Dmytro Barylo. See{' '}
+          <a href="/licenses.txt">all licenses</a>.
+        </p>
+      </section>
     </LegalPage>
   )
 }
