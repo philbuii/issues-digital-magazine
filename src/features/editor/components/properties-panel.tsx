@@ -4,6 +4,7 @@ import { PICKER_FONTS, type FontCategory } from '~/lib/fonts'
 import type { SelectionChanges } from '../controller'
 import { useEditorStore, type SelectionInfo } from '../store'
 import { useEditorController } from './editor-context'
+import { EffectFields, LookFields } from './effects-fields'
 import { Field, smallInput } from './field'
 
 const CATEGORY_LABELS: Record<FontCategory, string> = {
@@ -48,6 +49,9 @@ export function PropertiesPanel() {
           {(selection.kind === 'shape' || selection.kind === 'line') && (
             <ShapeFields selection={selection} update={update} />
           )}
+          {selection.kind === 'image' && selection.look && (
+            <LookFields look={selection.look} update={update} />
+          )}
           {selection.kind === 'image' && selection.crop && (
             <CropFields crop={selection.crop} update={update} />
           )}
@@ -62,6 +66,7 @@ export function PropertiesPanel() {
               className="w-28"
             />
           </Field>
+          <EffectFields selection={selection} update={update} />
         </section>
       )}
       {!selection && (
