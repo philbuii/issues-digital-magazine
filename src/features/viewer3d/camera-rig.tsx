@@ -26,6 +26,7 @@ export function CameraRig({
   onZoomedChange,
   apiRef,
   embedded = false,
+  rotatable = true,
 }: {
   singlePage: boolean
   /** How much shorter the tilted magazine looks (see `fitDistance`). */
@@ -37,6 +38,8 @@ export function CameraRig({
   apiRef: RefObject<CameraRigApi | null>
   /** Part of a scrolling page: no wheel or pinch zoom, no panning. */
   embedded?: boolean
+  /** Whether the closed magazine can be dragged round. */
+  rotatable?: boolean
 }) {
   const camera = useThree((state) => state.camera)
   const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height))
@@ -110,7 +113,7 @@ export function CameraRig({
     if (isZoomed !== zoomed) onZoomedChange(isZoomed)
   }
 
-  const rotate = closed && !zoomed
+  const rotate = rotatable && closed && !zoomed
   return (
     <OrbitControls
       ref={controls}
