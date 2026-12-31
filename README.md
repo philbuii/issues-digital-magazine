@@ -22,3 +22,6 @@ double pages in the browser, and the finished issue opens as a 3D magazine you c
 ## Built with
 
 React, TypeScript, TanStack Start, Three.js, Fabric.js, Tailwind CSS, Supabase and Cloudflare.
+
+Page turns in the 3D reader are powered by [leafthrough](https://github.com/dmtrbrl/leafthrough)
+by Dmytro Barylo (MIT).
