@@ -9,6 +9,10 @@ import { applyPreviewEnv } from './src/lib/staging-env'
 applyPreviewEnv(process.env)
 
 export default defineConfig({
+  environments: {
+    // Licenses of the open-source code in the browser bundle, linked from /legal-notice.
+    client: { build: { license: { fileName: 'licenses.txt' } } },
+  },
   plugins: [
     tsconfigPaths(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),

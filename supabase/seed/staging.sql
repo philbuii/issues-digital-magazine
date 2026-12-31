@@ -1,5 +1,5 @@
 -- Sample data for the staging project (made-up people, never real user data).
--- How to run and reset it: README → "Staging".
+-- How to run and reset it: docs/setup.md → "Staging".
 --
 -- Needs a password for the sample accounts, set in the same session. This repo is public,
 -- so don't write it in here:

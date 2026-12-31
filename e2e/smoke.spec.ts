@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Runs without a database in CI, so it covers what renders without one. The full flow
-// from the plan (log in, edit, publish, flip) needs a Supabase project; see README.
+// from the plan (log in, edit, publish, flip) needs a Supabase project; see docs/setup.md.
 test('home page renders on the server and hydrates', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -45,6 +45,9 @@ test('legal pages render and are linked from the sign-in page', async ({ page })
   await page.goto('/login')
   await page.getByRole('link', { name: 'Legal notice' }).click()
   await expect(page.getByRole('heading', { name: 'Legal notice' })).toBeVisible()
+  const licenses = await page.request.get('/licenses.txt')
+  expect(licenses.ok()).toBe(true)
+  expect(await licenses.text()).toContain('Dmytro Barylo')
   await page.getByRole('link', { name: 'Privacy' }).last().click()
   await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible()
   await expect(page.getByText('Supabase', { exact: false }).first()).toBeVisible()

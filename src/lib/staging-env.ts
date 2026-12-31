@@ -1,5 +1,5 @@
 /**
- * The staging Supabase project (sample data only, see README → "Staging"). Both values are
+ * The staging Supabase project (sample data only, see docs/setup.md → "Staging"). Both values are
  * public: they end up in the browser bundle, and row-level security protects the data.
  */
 export const STAGING_ENV = {
